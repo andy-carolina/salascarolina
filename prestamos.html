@@ -40,16 +40,6 @@
         }
     </script>
 
-    <!-- ══ LOGIN OVERLAY ══ -->
-    <div id="loginOverlay">
-        <div class="login-box">
-            <h2>Acceso</h2>
-            <input type="text" id="loginUsername" placeholder="Usuario" autocomplete="off">
-            <input type="password" id="loginPassword" placeholder="Contraseña">
-            <button id="loginBtn">Entrar al Sistema</button>
-        </div>
-    </div>
-
     <!-- MODAL SUBIR IMAGEN INDIVIDUAL -->
     <div id="imageUploadModal" class="modal-overlay hidden">
         <div class="magic-panel centered w-full max-w-sm m-4 p-6 relative shadow-2xl min-h-0">
@@ -707,7 +697,6 @@
             const t = localStorage.getItem('theme');
             const sel = document.getElementById('themeSelect');
             if (sel) sel.value = (t in THEMES) ? t : 'yotsuba';
-            checkSession();
         });
 
 
@@ -720,56 +709,15 @@
             el.value = parseInt(val, 10).toLocaleString('en-US');
         }
 
-        // ==========================
-        // LOGIN
-        // ==========================
-        const LOGIN_SB_URL = 'https://wzjyvxeuauseaibvbdqo.supabase.co/rest/v1/usuarios_login';
-        
-        async function loginHashPassword(password) {
-            const data = new TextEncoder().encode(password);
-            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-            return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2,'0')).join('');
-        }
-
-        async function loginSignIn() {
-            const user = document.getElementById('loginUsername').value.trim();
-            const pass = document.getElementById('loginPassword').value.trim();
-            if (!user || !pass) { swal({ text: 'Por favor, rellena todos los campos', icon: 'warning' }); return; }
-            const hash = await loginHashPassword(pass);
-            try {
-                const res = await fetch(`${LOGIN_SB_URL}?usuario=eq.${encodeURIComponent(user)}&hash=eq.${hash}`, {
-                    headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' }
-                });
-                const result = await res.json();
-                if (result && result.length > 0) {
-                    localStorage.setItem('panelUser', result[0].usuario);
-                    document.getElementById('loginOverlay').classList.add('hidden-login');
-                    await initApp();
-                } else { swal({ text: 'Usuario o contraseña incorrectos', icon: 'error' }); }
-            } catch(e) { swal({ text: 'Error al conectar con el servidor', icon: 'error' }); }
-        }
-
-        function checkSession() {
-            if (localStorage.getItem('panelUser')) {
-                document.getElementById('loginOverlay').classList.add('hidden-login');
-                initApp();
-            }
-        }
-
         function panelLogout() {
             swal({ title: '¿Cerrar sesión?', text: 'Se cerrará tu sesión actual.', icon: 'warning', buttons: ['Cancelar', 'Salir'], dangerMode: true })
                 .then(confirm => {
                     if (confirm) {
                         localStorage.removeItem('panelUser');
-                        document.getElementById('loginOverlay').classList.remove('hidden-login');
-                        document.getElementById('loginUsername').value = ''; document.getElementById('loginPassword').value = '';
+                        window.location.replace('login.html');
                     }
                 });
         }
-
-        document.getElementById('loginBtn').addEventListener('click', loginSignIn);
-        document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') loginSignIn(); });
-        document.getElementById('loginUsername').addEventListener('keydown', e => { if (e.key === 'Enter') loginSignIn(); });
 
         // ==========================
         // APP LOGIC Y PESTAÑAS
@@ -2222,7 +2170,13 @@
             } catch (error) { console.error(error); mostrarToast('Error al generar la consulta', 'error'); } finally { btn.disabled = false; btn.innerHTML = originalHtml; }
         }
 
-        window.addEventListener('DOMContentLoaded', checkSession);
+        window.addEventListener('DOMContentLoaded', () => {
+            if (!localStorage.getItem('panelUser')) {
+                window.location.replace('login.html');
+                return;
+            }
+            initApp();
+        });
     </script>
 </body>
 </html>

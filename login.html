@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso | Control de Préstamos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/main.css">
+    <script>
+        (function () {
+            var themes = {
+                'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1,
+                'solarized-light':0, 'catppuccin-latte':0, 'github-light':0,
+                'dracula':1, 'nord':1, 'solarized-dark':1, 'monokai':1, 'gruvbox-dark':1,
+                'one-dark':1, 'tokyo-night':1, 'catppuccin-mocha':1, 'github-dark':1
+            };
+            var theme = localStorage.getItem('theme');
+            if (!(theme in themes)) theme = 'yotsuba';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.classList.toggle('dark', !!themes[theme]);
+        })();
+    </script>
+</head>
+<body class="text-xs custom-scrollbar">
+    <main id="loginOverlay">
+        <form class="login-box" id="loginForm">
+            <h2>Acceso</h2>
+            <input type="text" id="loginUsername" placeholder="Usuario" autocomplete="username" required>
+            <input type="password" id="loginPassword" placeholder="Contraseña" autocomplete="current-password" required>
+            <button id="loginBtn" type="submit">Entrar al Sistema</button>
+        </form>
+    </main>
+    <script>
+        const LOGIN_SB_URL = 'https://wzjyvxeuauseaibvbdqo.supabase.co/rest/v1/usuarios_login';
+        const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6anl2eGV1YXVzZWFpYnZiZHFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExNTU4OTYsImV4cCI6MjA4NjczMTg5Nn0.4vz8mrugKh2ribm8zgh4_cxhN5rFdAizkzXQgZJLcb8';
+
+        async function hashPassword(password) {
+            const data = new TextEncoder().encode(password);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+            return Array.from(new Uint8Array(hashBuffer)).map(byte => byte.toString(16).padStart(2, '0')).join('');
+        }
+
+        document.getElementById('loginForm').addEventListener('submit', async event => {
+            event.preventDefault();
+            const button = document.getElementById('loginBtn');
+            const user = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            if (!user || !password) {
+                swal({ text: 'Por favor, rellena todos los campos', icon: 'warning' });
+                return;
+            }
+
+            button.disabled = true;
+            try {
+                const hash = await hashPassword(password);
+                const response = await fetch(`${LOGIN_SB_URL}?usuario=eq.${encodeURIComponent(user)}&hash=eq.${hash}`, {
+                    headers: { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}`, 'Content-Type': 'application/json' }
+                });
+                if (!response.ok) throw new Error('Error al conectar con el servidor');
+                const result = await response.json();
+                if (!result.length) {
+                    swal({ text: 'Usuario o contraseña incorrectos', icon: 'error' });
+                    return;
+                }
+
+                localStorage.setItem('panelUser', result[0].usuario);
+                window.location.replace('prestamos.html');
+            } catch (error) {
+                swal({ text: error.message || 'Error al conectar con el servidor', icon: 'error' });
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        if (localStorage.getItem('panelUser')) {
+            window.location.replace('prestamos.html');
+        }
+    </script>
+</body>
+</html>
