@@ -10,342 +10,26 @@
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&family=DM+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <script src="https://unpkg.com/sweetalert/dist/sweetalert.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/browser-image-compression@2.0.1/dist/browser-image-compression.js"></script>
+    <link rel="stylesheet" href="css/main.css">
 
     <!-- Script inicial para evitar flash visual de temas -->
 <script>
     (function () {
-        var THEMES = { 'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1 };
+        var THEMES = {
+            'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1,
+            'solarized-light':0, 'catppuccin-latte':0, 'github-light':0,
+            'dracula':1, 'nord':1, 'solarized-dark':1, 'monokai':1, 'gruvbox-dark':1,
+            'one-dark':1, 'tokyo-night':1, 'catppuccin-mocha':1, 'github-dark':1
+        };
         var t = localStorage.getItem('theme');
+
         if (!(t in THEMES)) t = 'yotsuba';
         document.documentElement.setAttribute('data-theme', t);
         document.documentElement.classList.toggle('dark', !!THEMES[t]);
     })();
 </script>
 
-    <style>
-        /* ════════ VARIABLES GLOBALES DE COLOR ════════ */
-        :root, html[data-theme="yotsuba"] {
-    --bg:#ffffee; --surface:#f0e0d6; --border:#d9bfb7; --text:#800000; --muted:#a05a50; --input-bg:#fff8ef;
-    --primary:#800000; --primary-hover:#5e0000; --accent:#af0a0f; --accent2:#cc1105; --on-accent:#ffffff;
-    --success:#117743; --danger:#cc1105;
-}
-html[data-theme="yotsuba-b"] {
-    --bg:#eef2ff; --surface:#d6daf0; --border:#b7c5d9; --text:#000000; --muted:#34345c; --input-bg:#e6ebff;
-    --primary:#34345c; --primary-hover:#22223f; --accent:#0f0c5d; --accent2:#dd0000; --on-accent:#ffffff;
-    --success:#117743; --danger:#dd0000;
-}
-html[data-theme="tomorrow"] {
-    --bg:#ffffff; --surface:#f5f5f5; --border:#d6d6d6; --text:#4d4d4c; --muted:#8e908c; --input-bg:#efefef;
-    --primary:#4271ae; --primary-hover:#325a8c; --accent:#8959a8; --accent2:#4271ae; --on-accent:#ffffff;
-    --success:#718c00; --danger:#c82829;
-}
-html[data-theme="tomorrow-night"] {
-    --bg:#1d1f21; --surface:#282a2e; --border:#373b41; --text:#c5c8c6; --muted:#969896; --input-bg:#222427;
-    --primary:#81a2be; --primary-hover:#6a8aa6; --accent:#b294bb; --accent2:#81a2be; --on-accent:#1d1f21;
-    --success:#b5bd68; --danger:#cc6666;
-}
-html[data-theme="photon"] {
-    --bg:#dddddd; --surface:#f7f7f7; --border:#cccccc; --text:#333333; --muted:#777777; --input-bg:#eeeeee;
-    --primary:#ff6600; --primary-hover:#cc5200; --accent:#ff6600; --accent2:#e65c00; --on-accent:#ffffff;
-    --success:#2e8b2e; --danger:#cc0000;
-}
-html[data-theme="photon-dark"] {
-    --bg:#1a1a1a; --surface:#262626; --border:#3a3a3a; --text:#dddddd; --muted:#999999; --input-bg:#202020;
-    --primary:#ff6600; --primary-hover:#e65c00; --accent:#ff7a1a; --accent2:#ff6600; --on-accent:#ffffff;
-    --success:#4caf50; --danger:#ef5350;
-}
-
-/* Texto sobre botones de acento según el tema (reemplaza los colores fijos de html.dark) */
-.btn-primary, .magic-panel .r-btn, #loginOverlay button { color: var(--on-accent) !important; }
-.img-preview-btn.filled {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
-}
-
-/* Selector de tema */
-.theme-wrap { display:flex; align-items:center; gap:.5rem; margin-left:auto; flex-shrink:0; }
-.theme-select {
-    background: var(--input-bg); color: var(--text); border: 1.5px solid var(--border); border-radius: 999px;
-    padding: .4rem 1.8rem .4rem .8rem; font-size: .72rem; font-weight: 700; cursor: pointer; outline: none;
-    min-height: 36px; appearance: none; -webkit-appearance: none;
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M0 0l5 6 5-6z' fill='%23888'/></svg>");
-    background-repeat: no-repeat; background-position: right .7rem center;
-}
-.theme-select:focus { border-color: var(--accent); }
-        /* ════════ ESTILOS BASE Y COMPONENTES REUTILIZABLES ════════ */
-        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Sora', sans-serif; }
-        
-        body { 
-            background-color: var(--bg); 
-            color: var(--text); 
-            min-height: 100vh; 
-            overflow-x: hidden; 
-            transition: background-color 0.3s ease, color 0.3s ease; 
-        }
-        
-                #tabla-cuerpo td,
-        #tabla-cuerpo-egresos td {
-            padding: 0.25rem 0.6rem;
-            line-height: 1.2;
-        }
-
-        /* Anular el min-height:44px del .r-input que hereda dentro de la tabla */
-        #tabla-cuerpo .r-input,
-        #tabla-cuerpo-egresos .r-input {
-            min-height: 22px !important;
-            height: 22px;
-            padding: 0.05rem 0.35rem;
-            font-size: 0.7rem;
-        }
-
-        /* Botones de imagen más pequeños */
-        #tabla-cuerpo .img-preview-btn,
-        #tabla-cuerpo-egresos .img-preview-btn {
-            width: 24px;
-            height: 24px;
-            font-size: 0.7rem;
-        }
-
-        /* Encabezados de grupo también más finos */
-        #tabla-cuerpo .group-header-row td,
-        #tabla-cuerpo-egresos .group-header-row td {
-            padding: 0.45rem 0.6rem;
-        }
-
-        /* En móvil también compactamos */
-        @media (max-width: 1024px) {
-            #tabla-cuerpo td,
-            #tabla-cuerpo-egresos td {
-                padding: 0.35rem 0.75rem;
-            }
-            #tabla-cuerpo .img-preview-btn,
-            #tabla-cuerpo-egresos .img-preview-btn {
-                width: 26px;
-                height: 26px;
-            }
-        }
-    
-        /* Columna Orden compacta */
-        #tabla-cuerpo td[data-label="Orden"],
-        #tabla-cuerpo-egresos td[data-label="Orden"] {
-            width: 50px;
-            max-width: 50px;
-            padding-left: 0.25rem;
-            padding-right: 0.25rem;
-        }
-        #tabla-cuerpo td[data-label="Orden"] .r-input,
-        #tabla-cuerpo-egresos td[data-label="Orden"] .r-input {
-            width: 100%;
-            text-align: center;
-            padding: 0.05rem 0.15rem;
-            font-size: 0.72rem;
-        }
-        /* Quita las flechitas del input number para que no ensanche */
-        #tabla-cuerpo td[data-label="Orden"] input[type="number"]::-webkit-inner-spin-button,
-        #tabla-cuerpo td[data-label="Orden"] input[type="number"]::-webkit-outer-spin-button,
-        #tabla-cuerpo-egresos td[data-label="Orden"] input[type="number"]::-webkit-inner-spin-button,
-        #tabla-cuerpo-egresos td[data-label="Orden"] input[type="number"]::-webkit-outer-spin-button {
-            -webkit-appearance: none;
-            margin: 0;
-        }
-        #tabla-cuerpo td[data-label="Orden"] input[type="number"],
-        #tabla-cuerpo-egresos td[data-label="Orden"] input[type="number"] {
-            -moz-appearance: textfield;
-        }
-
-
-        .font-mono { font-family: 'DM Mono', monospace; }
-
-        /* ── Scrollbar ── */
-        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
-
-        /* ── Login Overlay ── */
-        #loginOverlay { position: fixed; inset: 0; z-index: 10000; background: var(--bg); display: flex; align-items: center; justify-content: center; flex-direction: column; transition: opacity 0.3s ease; }
-        #loginOverlay.hidden-login { opacity: 0; pointer-events: none; }
-        #loginOverlay .login-box { background: var(--surface); padding: 2.5rem; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,.1); width: 100%; max-width: 350px; text-align: center; border: 1px solid var(--border); }
-        #loginOverlay h2 { margin-bottom: 1.5rem; font-size: 1.4rem; font-weight: 700; color: var(--text); }
-        #loginOverlay input { width: 100%; padding: 12px; margin-bottom: 1rem; border: 1px solid var(--border); border-radius: 8px; background: var(--input-bg); color: var(--text); font-size: .9rem; outline: none; transition: border-color 0.2s; }
-        #loginOverlay input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(74,0,114,.1); }
-        html.dark #loginOverlay input:focus { box-shadow: 0 0 0 3px rgba(255,215,0,.2); }
-        #loginOverlay button { width: 100%; padding: 12px; background: var(--primary); color: #fff; border: none; border-radius: 8px; cursor: pointer; font-size: .95rem; font-weight: 700; transition: background 0.2s; }
-        html.dark #loginOverlay button { color: #12021F; }
-        #loginOverlay button:hover { background: var(--primary-hover); }
-
-        /* ── Header Nav & Toggles ── */
-        .app-container { max-width: 1400px; margin: 0 auto; padding: 1.5rem 1rem; }
-        .nav-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem; }
-        .nav-brand { font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; color: var(--primary); }
-
-        .dm-switch-wrap { display: flex; align-items: center; gap: .5rem; margin-left: auto; flex-shrink: 0; }
-        .dm-label { font-size: .65rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); user-select: none; }
-        .dm-toggle { position: relative; width: 36px; height: 20px; cursor: pointer; }
-        .dm-toggle input { opacity: 0; width: 0; height: 0; position: absolute; }
-        .dm-track { position: absolute; inset: 0; border-radius: 999px; background: var(--border); transition: background .25s; }
-        .dm-toggle input:checked + .dm-track { background: var(--primary); }
-        .dm-knob { position: absolute; top: 3px; left: 3px; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: transform .25s; pointer-events: none; display: flex; align-items: center; justify-content: center; }
-        .dm-toggle input:checked ~ .dm-knob { transform: translateX(16px); }
-
-        .logout-btn { display: flex; align-items: center; gap: .4rem; padding: .45rem .9rem; background: transparent; border: 1.5px solid var(--border); border-radius: 999px; font-size: .68rem; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); cursor: pointer; transition: border-color .15s, color .15s; min-height: 36px; white-space: nowrap; }
-        .logout-btn:hover { border-color: var(--danger); color: var(--danger); }
-
-        /* ── Tab Bar ── */
-        .tab-bar { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 1.5rem; gap: 0; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; align-items: center; }
-        .tab-bar::-webkit-scrollbar { display: none; }
-        .tab-btn { padding: .75rem 1rem; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; cursor: pointer; border: none; background: none; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -2px; transition: color .2s, border-color .2s; white-space: nowrap; flex-shrink: 0; min-height: 44px; display: flex; align-items: center; gap: 0.4rem; }
-        .tab-btn:hover { color: var(--text); }
-        .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-
-        .tab-panel { display: none; animation: fadeIn 0.3s ease; }
-        .tab-panel.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* ════ ESTILO MÁGICO GLOBAL PARA PANELES ════ */
-        .magic-panel { background: var(--bg); border-radius: 16px; min-height: 400px; padding: 2.5rem 1rem; position: relative; font-family: 'Sora', sans-serif; display: block; }
-        .magic-panel.centered { display: flex; align-items: center; justify-content: center; }
-
-        .magic-bg { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; pointer-events: none; z-index: 0; }
-        .magic-bg::before, .magic-bg::after { content: ''; position: absolute; border-radius: 50%; filter: blur(120px); opacity: 0.12; }
-        .magic-bg::before { width: 400px; height: 400px; background: var(--accent); top: -80px; left: -80px; }
-        .magic-bg::after  { width: 350px; height: 350px; background: var(--accent2); bottom: -60px; right: -60px; }
-
-        .magic-panel .r-wrapper { width: 100%; position: relative; z-index: 1; margin: 0 auto; }
-        .magic-panel.centered .r-wrapper { max-width: 520px; }
-
-        .magic-panel .r-header { margin-bottom: 2rem; }
-        .magic-panel.centered .r-header { text-align: center; }
-        .magic-panel .r-tag { font-family: 'DM Mono', monospace; font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: var(--accent); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem; }
-        .magic-panel.centered .r-tag { justify-content: center; }
-        .magic-panel .r-tag::before { content: ''; display: inline-block; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: rPulse 2s infinite; }
-        .magic-panel .r-header h2 { font-size: 1.6rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; color: var(--text); }
-        .magic-panel .r-header p { margin-top: 0.4rem; color: var(--muted); font-size: 0.85rem; font-weight: 400; }
-
-        .magic-panel .r-card { background: var(--surface); border: 1px solid var(--border); border-radius: 20px; padding: 1.75rem; position: relative; }
-        .magic-panel .r-card.table-card { padding: 0; overflow: hidden; }
-        .magic-panel .r-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(74,0,114,.04) 0%, transparent 60%); pointer-events: none; border-radius: 20px; }
-        html.dark .magic-panel .r-card::before { background: linear-gradient(135deg, rgba(255,215,0,.04) 0%, transparent 60%); }
-
-        .magic-panel .r-section-label { font-family: 'DM Mono', monospace; font-size: .63rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); margin-bottom: 1rem; padding-bottom: .5rem; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: .5rem; }
-        .magic-panel .r-section-label .r-num { display: inline-flex; align-items: center; justify-content: center; width: 18px; height: 18px; border-radius: 50%; background: var(--border); color: var(--accent); font-size: .6rem; }
-
-        .magic-panel .r-field { margin-bottom: 1rem; position: relative; z-index: 10; }
-        .magic-panel .r-label { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin-bottom: .35rem; }
-        
-        .magic-panel .r-input, .magic-panel .r-select {
-            width: 100%; background: var(--input-bg); border: 1px solid var(--border); border-radius: 10px; padding: .75rem 1rem; color: var(--text);
-            font-family: 'Sora', sans-serif; font-size: .88rem; transition: border-color .2s, box-shadow .2s; outline: none; appearance: none; -webkit-appearance: none; min-height: 44px;
-        }
-        .magic-panel .r-input::placeholder { color: var(--muted); opacity: .6; }
-        .magic-panel .r-input:focus, .magic-panel .r-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(74,0,114,.12); }
-        html.dark .magic-panel .r-input:focus, html.dark .magic-panel .r-select:focus { box-shadow: 0 0 0 3px rgba(255,215,0,.2); }
-        
-        .magic-panel .r-select-wrap { position: relative; }
-        .magic-panel .r-select-wrap::after { content: '▾'; position: absolute; right: 1rem; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; font-size: .8rem; }
-
-        .magic-panel .edit-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; align-items: start;}
-        @media (max-width: 767px) { .magic-panel .edit-grid { grid-template-columns: 1fr; } }
-
-        .magic-panel .r-btn { width: 100%; padding: .9rem 1.5rem; border: none; border-radius: 12px; font-family: 'Sora', sans-serif; font-size: .9rem; font-weight: 600; cursor: pointer; background: linear-gradient(135deg, var(--accent), var(--accent2)); color: #fff; transition: opacity .2s, transform .15s; min-height: 48px; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
-        .magic-panel .r-btn:hover { opacity: .9; transform: translateY(-1px); }
-        html.dark .magic-panel .r-btn { color: #12021F; }
-
-        /* Botones Acción (Buscar, Limpiar, Exportar) */
-        .btn-action { display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem; padding: 0.6rem 1rem; border-radius: 10px; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.2s; border: none; z-index: 10; position: relative;}
-        .btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: white; }
-        html.dark .btn-primary { color: #12021F; }
-        .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
-        .btn-dark { background: var(--text); color: var(--bg); }
-        .btn-dark:hover { opacity: 0.9; }
-        .btn-light { background: var(--input-bg); color: var(--text); border: 1px solid var(--border); }
-        .btn-light:hover { background: var(--border); }
-        .btn-green { background: var(--success); color: white; }
-        .btn-green:hover { opacity: 0.9; }
-
-        /* Drag & Drop */
-        .drop-zone { width: 100%; height: 120px; padding: 1rem; display: flex; align-items: center; justify-content: center; text-align: center; font-weight: 500; font-size: 0.85rem; cursor: pointer; color: var(--muted); border: 2px dashed var(--border); border-radius: 10px; background: var(--input-bg); transition: all 0.2s; position: relative; overflow: hidden; z-index: 10;}
-        .drop-zone--over { border-color: var(--primary); background: rgba(74,0,114,.05); color: var(--primary); }
-        html.dark .drop-zone--over { background: rgba(255,215,0,.05); border-color: var(--primary); color: var(--primary); }
-        .drop-zone__input { display: none; }
-        .drop-zone__thumb { width: 100%; height: 100%; border-radius: 8px; overflow: hidden; background-color: var(--surface); background-size: contain; background-position: center; background-repeat: no-repeat; position: relative; }
-
-        /* ── Tables ── */
-        .table-wrapper { overflow-x: auto; width: 100%; position: relative; z-index: 10;}
-        .data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
-        .data-table thead th { background: var(--input-bg); border-bottom: 2px solid var(--border); padding: 0.8rem 1rem; font-weight: 700; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; position: sticky; top: 0; z-index: 40; }
-        .data-table tbody td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
-        .data-table tbody tr:last-child td { border-bottom: none; }
-        
-        .data-table tbody tr:hover { background: rgba(0,0,0,0.02); }
-        html.dark .data-table tbody tr:hover { background: rgba(255,255,255,0.02); }
-
-        /* 🔥 MONTO NEGRO Y CLARO SEGÚN TEMA (SIN NEGRITA) 🔥 */
-        .monto-oscuro { font-family: 'DM Mono', monospace; font-weight: normal; color: #000000 !important; font-size: 0.95rem; }
-        html.dark .monto-oscuro { color: #FFFFFF !important; }
-
-        .group-header-row { background: var(--input-bg) !important; }
-        .group-header-row td { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
-
-        .img-preview-btn { width: 32px; height: 32px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.2s; font-size: 0.9rem; border: none; }
-        .img-preview-btn.filled { background: rgba(213, 0, 249, 0.1); color: var(--accent); border: 1px solid rgba(213, 0, 249, 0.2); }
-        .img-preview-btn.empty { background: var(--input-bg); color: var(--muted); border: 1px dashed var(--border); }
-        
-        .toggle-icon { transition: transform 0.3s; }
-        .toggle-icon.open { transform: rotate(180deg); }
-        .collapsed { opacity: 0.7; }
-        .collapsed:hover { opacity: 1; }
-
-        /* Responsive Table */
-        @media (max-width: 1024px) {
-            .data-table thead { display: none; }
-            .data-table tr { display: block; border-bottom: 4px solid var(--border); padding-bottom: 0.5rem; }
-            .data-table tr.group-header-row { padding-bottom: 0; border-bottom: 2px solid var(--border); }
-            .data-table tbody td { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
-            .data-table tbody td::before { content: attr(data-label); font-weight: 700; color: var(--muted); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
-            .data-table tbody td:empty { display: none; }
-            .group-header-row td::before { display: none; }
-            .group-header-row td { display: flex; padding: 0.8rem 1rem; font-weight: bold; }
-            .toggle-cell { justify-content: center !important; background: var(--input-bg); margin-top: 0.5rem; border-radius: 8px; cursor: pointer; border: none !important;}
-            .toggle-cell::before { display: none; }
-        }
-
-        /* ── Autocomplete ── */
-        .s-autocomplete-wrap { position: relative; width: 100%; z-index: 20;}
-        .s-autocomplete-results { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; max-height: 200px; overflow-y: auto; box-shadow: 0 4px 12px rgba(0,0,0,0.1); display: none; }
-        .s-result-item { padding: 0.6rem 1rem; cursor: pointer; font-size: 0.85rem; color: var(--text); border-bottom: 1px solid var(--input-bg); transition: background 0.1s; display: flex; align-items: center; justify-content: space-between;}
-        .s-result-item:hover { background: var(--input-bg); }
-        .s-result-item:last-child { border-bottom: none; }
-
-        /* ── Toasts & Spinners ── */
-        .r-toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); background: #1b1f2b; border: 1px solid var(--border); border-radius: 12px; padding: .8rem 1.4rem; font-size: .85rem; font-weight: 600; color: white; display: flex; align-items: center; gap: .75rem; min-width: 240px; box-shadow: 0 8px 32px rgba(0,0,0,.3); opacity: 0; transition: all 0.35s cubic-bezier(.34,1.56,.64,1); z-index: 9999; pointer-events: none; }
-        .r-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
-        .r-toast.success { border-color: var(--success); }
-        .r-toast.success .r-toast-icon { color: var(--success); }
-        .r-toast.error { border-color: var(--danger); }
-        .r-toast.error .r-toast-icon { color: var(--danger); }
-        
-        .r-spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff; border-radius: 50%; animation: spin 0.8s linear infinite; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes rPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(74,0,114,.6); } 50% { box-shadow: 0 0 0 5px rgba(74,0,114,0); } }
-        html.dark @keyframes rPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(255,215,0,.6); } 50% { box-shadow: 0 0 0 5px rgba(255,215,0,0); } }
-
-        /* Modals */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); z-index: 9000; display: flex; align-items: center; justify-content: center; }
-        .modal-overlay.hidden { display: none; }
-        .swal-large-image { width: auto !important; max-width: 90vw; }
-        .swal-large-image .swal-content img { max-width: 100%; max-height: 80vh; object-fit: contain; border-radius: 8px; }
-        
-        /* Mobile filter collapse */
-        .filter-collapse-btn { display: none; width: 100%; padding: .75rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; font-family: inherit; font-size: .8rem; font-weight: 700; color: var(--text); cursor: pointer; text-align: left; justify-content: space-between; align-items: center; margin-bottom: .75rem; position: relative; z-index: 10;}
-        @media (max-width: 1023px) {
-            .filter-collapse-btn { display: flex; }
-            .filter-panel { display: none; }
-            .filter-panel.open { display: block; }
-        }
-
-        /* Sub-tab styles for pill buttons */
-        .sub-tab-btn { padding: 0.5rem 1.2rem; border-radius: 999px; }
-    </style>
+  
 </head>
 <body class="text-xs custom-scrollbar">
 
@@ -392,56 +76,44 @@ html[data-theme="photon-dark"] {
         </div>
     </div>
 <!-- ══ MODAL GALERÍA DE COMPROBANTES ══ -->
-    <div id="galleryModal" class="modal-overlay hidden" style="background: rgba(0,0,0,0.95);">
-        <div class="absolute inset-0 flex flex-col">
+    <div id="galleryModal" class="modal-overlay gallery-overlay hidden">
+        <div class="gallery-layout">
 
             <!-- Cerrar -->
-            <button onclick="cerrarGaleria()"
-                class="absolute top-4 right-4 z-20 w-10 h-10 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition"
-                title="Cerrar (Esc)">
+            <button onclick="cerrarGaleria()" class="gallery-btn gallery-close" title="Cerrar (Esc)">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
 
-            <!-- Anterior -->
-            <button onclick="galeriaAnterior(event)"
-                class="absolute left-2 sm:left-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition"
-                title="Anterior (←)">
-                <i class="fa-solid fa-chevron-left text-lg sm:text-2xl"></i>
-            </button>
+            <!-- Imagen + navegación -->
+            <div class="gallery-stage" onclick="if(event.target===this) cerrarGaleria()">
+                <button onclick="galeriaAnterior(event)" class="gallery-btn gallery-prev" title="Anterior (←)">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
 
-            <!-- Siguiente -->
-            <button onclick="galeriaSiguiente(event)"
-                class="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 z-20 w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-black/60 hover:bg-black/80 text-white flex items-center justify-center transition"
-                title="Siguiente (→)">
-                <i class="fa-solid fa-chevron-right text-lg sm:text-2xl"></i>
-            </button>
+                <img id="galeriaImagen" src="" alt="Comprobante" class="select-none">
 
-            <!-- Imagen -->
-            <div class="flex-1 flex items-center justify-center p-4 sm:p-16 overflow-hidden"
-                onclick="if(event.target===this) cerrarGaleria()">
-                <img id="galeriaImagen" src="" alt="Comprobante"
-                    class="max-w-full max-h-full object-contain rounded-lg shadow-2xl select-none">
+                <button onclick="galeriaSiguiente(event)" class="gallery-btn gallery-next" title="Siguiente (→)">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
             </div>
 
-            <!-- Barra inferior: cuenta / admin / contador -->
-            <div class="bg-black/70 text-white px-4 sm:px-6 py-4 border-t border-white/10">
-                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 max-w-5xl mx-auto w-full">
-                    <div class="flex-1 min-w-0">
-                        <div class="flex flex-wrap gap-x-6 gap-y-1 items-baseline">
-                            <div>
-                                <span class="text-xs opacity-60 uppercase tracking-wider">Admin:</span>
-                                <span id="galeriaAdmin" class="font-bold text-sm">—</span>
-                            </div>
-                            <div>
-                                <span class="text-xs opacity-60 uppercase tracking-wider">Cuenta:</span>
-                                <span id="galeriaCuenta" class="font-mono font-bold text-sm text-[#D500F9]">—</span>
-                            </div>
-                        </div>
-                        <div id="galeriaInfo" class="text-xs opacity-60 mt-1 truncate">—</div>
-                    </div>
-                    <div class="text-sm font-mono opacity-80 whitespace-nowrap" id="galeriaCounter">0 / 0</div>
+            <!-- Panel lateral: admin / cuenta / detalle / contador -->
+            <aside class="gallery-side">
+                <div class="gallery-row">
+                    <span class="gallery-label">Admin</span>
+                    <span id="galeriaAdmin" class="gallery-value">—</span>
                 </div>
-            </div>
+                <div class="gallery-row">
+                    <span class="gallery-label">Cuenta</span>
+                    <span id="galeriaCuenta" class="gallery-value gallery-accent font-mono">—</span>
+                </div>
+                <div class="gallery-row">
+                    <span class="gallery-label">Detalle</span>
+                    <span id="galeriaInfo" class="gallery-info">—</span>
+                </div>
+                <div id="galeriaCounter" class="gallery-counter">0 / 0</div>
+            </aside>
+
         </div>
     </div>
     <!-- MAIN APP -->
@@ -456,12 +128,30 @@ html[data-theme="photon-dark"] {
                 <div class="theme-wrap">
                     <label for="themeSelect" class="dm-label">Tema</label>
                     <select id="themeSelect" class="theme-select" onchange="setTheme(this.value)">
-                        <option value="yotsuba">Yotsuba</option>
-                        <option value="yotsuba-b">Yotsuba B</option>
-                        <option value="tomorrow">Tomorrow</option>
-                        <option value="tomorrow-night">Tomorrow Night</option>
-                        <option value="photon">Photon</option>
-                        <option value="photon-dark">Photon Dark</option>
+                        <optgroup label="4chan">
+                            <option value="yotsuba">Yotsuba</option>
+                            <option value="yotsuba-b">Yotsuba B</option>
+                            <option value="tomorrow">Tomorrow</option>
+                            <option value="tomorrow-night">Tomorrow Night</option>
+                            <option value="photon">Photon</option>
+                            <option value="photon-dark">Photon Dark</option>
+                        </optgroup>
+                        <optgroup label="Claros">
+                            <option value="solarized-light">Solarized Light</option>
+                            <option value="catppuccin-latte">Catppuccin Latte</option>
+                            <option value="github-light">GitHub Light</option>
+                        </optgroup>
+                        <optgroup label="Oscuros">
+                            <option value="dracula">Dracula</option>
+                            <option value="nord">Nord</option>
+                            <option value="solarized-dark">Solarized Dark</option>
+                            <option value="monokai">Monokai</option>
+                            <option value="gruvbox-dark">Gruvbox Dark</option>
+                            <option value="one-dark">One Dark</option>
+                            <option value="tokyo-night">Tokyo Night</option>
+                            <option value="catppuccin-mocha">Catppuccin Mocha</option>
+                            <option value="github-dark">GitHub Dark</option>
+                        </optgroup>
                     </select>
                 </div>
                 <button class="logout-btn ml-2" onclick="panelLogout()" title="Cerrar sesión">
@@ -545,9 +235,9 @@ html[data-theme="photon-dark"] {
                             </div>
                             
                             <div class="mt-4 flex flex-wrap gap-5">
-                                <label class="flex items-center gap-2 cursor-pointer font-bold text-xs uppercase text-[var(--muted)]"><input type="checkbox" id="check-conteo" onchange="toggleConteoColumn()" class="w-4 h-4 accent-[#D500F9]"> Mostrar Conteo</label>
-                                <label class="flex items-center gap-2 cursor-pointer font-bold text-xs uppercase text-[var(--muted)]"><input type="checkbox" id="check-orden" onchange="toggleOrdenColumn()" class="w-4 h-4 accent-[#D500F9]"> Mostrar Orden</label>
-                                <label class="flex items-center gap-2 cursor-pointer font-bold text-xs uppercase text-[var(--muted)]"><input type="checkbox" id="check-cuenta" onchange="toggleCuentaColumn()" class="w-4 h-4 accent-[#D500F9]"> Mostrar Cuenta</label>
+                                <label class="flex items-center gap-2 cursor-pointer font-bold text-xs uppercase text-[var(--muted)]"><input type="checkbox" id="check-conteo" onchange="toggleConteoColumn()" > Mostrar Conteo</label>
+                                <label class="flex items-center gap-2 cursor-pointer font-bold text-xs uppercase text-[var(--muted)]"><input type="checkbox" id="check-orden" onchange="toggleOrdenColumn()" > Mostrar Orden</label>
+                                <label class="flex items-center gap-2 cursor-pointer font-bold text-xs uppercase text-[var(--muted)]"><input type="checkbox" id="check-cuenta" onchange="toggleCuentaColumn()" > Mostrar Cuenta</label>
                             </div>
                         </div>
                     </div>
@@ -958,15 +648,59 @@ html[data-theme="photon-dark"] {
         // ==========================
         // DARK MODE TOGGLE (Sincronizado)
         // ==========================
-        const THEMES = { 'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1 };
+        var THEMES = {
+            'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1,
+            'solarized-light':0, 'catppuccin-latte':0, 'github-light':0,
+            'dracula':1, 'nord':1, 'solarized-dark':1, 'monokai':1, 'gruvbox-dark':1,
+            'one-dark':1, 'tokyo-night':1, 'catppuccin-mocha':1, 'github-dark':1
+        };
 
-        function setTheme(t) {
+        async function setTheme(t, saveToDB = true) {
             if (!(t in THEMES)) t = 'yotsuba';
             document.documentElement.setAttribute('data-theme', t);
             document.documentElement.classList.toggle('dark', !!THEMES[t]);
-            localStorage.setItem('theme', t);
+            try { localStorage.setItem('theme', t); } catch (e) {}
+
             const sel = document.getElementById('themeSelect');
             if (sel) sel.value = t;
+
+            if (!saveToDB) return;
+
+            const user = localStorage.getItem('panelUser');
+            if (!user) return;
+
+            try {
+                await fetch(`${SB_URL}/preferencias_usuario`, {
+                    method: 'POST',
+                    headers: {
+                        ...AUTH,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'resolution=merge-duplicates,return=minimal'
+                    },
+                    body: JSON.stringify({ usuario: user, tema: t })
+                });
+            } catch (e) {
+                console.warn('No se pudo guardar el tema en la cuenta:', e);
+            }
+        }
+
+        async function loadUserTheme(user) {
+            if (!user) return;
+            try {
+                const res = await fetch(
+                    `${SB_URL}/preferencias_usuario?usuario=eq.${encodeURIComponent(user)}&select=tema`,
+                    { headers: AUTH }
+                );
+                if (!res.ok) return;
+                const rows = await res.json();
+                const t = rows && rows[0] && rows[0].tema;
+                if (t && t in THEMES) {
+                    // Aplica sin re-guardar (ya viene de la BD)
+                    await setTheme(t, false);
+                }
+            } catch (e) {
+                console.warn('Sin tema guardado para el usuario:', e);
+            }
         }
 
         window.addEventListener('DOMContentLoaded', () => {
@@ -1056,6 +790,7 @@ html[data-theme="photon-dark"] {
         let currentUploadId = null; let currentUploadColumn = 'img';
 
         async function initApp() {
+            await loadUserTheme(localStorage.getItem('panelUser'));
             await cargarCatalogos();
             await cargarDatos();
             document.getElementById('reg-fecha').value = new Date().toISOString().split('T')[0];
@@ -1559,38 +1294,49 @@ html[data-theme="photon-dark"] {
 
         async function procesarSubidaImagen() {
             if (!archivoModal) { mostrarToast('Selecciona o pega una imagen primero', 'error'); return; }
-            const btn = document.getElementById('btn-modal-upload'); const originalText = btn.innerHTML;
-            btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
+            const btn = document.getElementById('btn-modal-upload');
+            const originalText = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i>';
 
             try {
                 const opcionesCompresion = { maxSizeMB: 0.3, maxWidthOrHeight: 1200, useWebWorker: true };
                 const archivoComprimido = await imageCompression(archivoModal, opcionesCompresion);
                 const imgUrl = await subirImagenSupabase(archivoComprimido);
 
-                const payload = {}; payload[currentUploadColumn] = imgUrl;
+                const idPrestamo = currentUploadId;
+                const columna = currentUploadColumn;
 
-                const res = await fetch(`${SB_URL}/prestamos?id_prestamo=eq.${currentUploadId}`, {
-                    method: 'PATCH', headers: { ...AUTH, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' }, body: JSON.stringify(payload)
+                const payload = { [columna]: imgUrl };
+
+                const res = await fetch(`${SB_URL}/prestamos?id_prestamo=eq.${idPrestamo}`, {
+                    method: 'PATCH',
+                    headers: { ...AUTH, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' },
+                    body: JSON.stringify(payload)
                 });
 
-                if(!res.ok) throw new Error('Error al guardar la URL en la BD');
+                if (!res.ok) throw new Error('Error al guardar la URL en la BD');
+
+                const idxD = window.currentData?.findIndex(x => x.id_prestamo === idPrestamo) ?? -1;
+                if (idxD !== -1) window.currentData[idxD][columna] = imgUrl;
+
+                const idxM = window.currentModData?.findIndex(x => x.id_prestamo === idPrestamo) ?? -1;
+                if (idxM !== -1) window.currentModData[idxM][columna] = imgUrl;
 
                 mostrarToast('Comprobante subido con éxito', 'success');
                 cerrarModalSubirImagen();
-
-                const idxD = window.currentData.findIndex(x => x.id_prestamo === currentUploadId);
-                if(idxD !== -1) window.currentData[idxD][currentUploadColumn] = imgUrl;
-
-                const idxM = window.currentModData.findIndex(x => x.id_prestamo === currentUploadId);
-                if(idxM !== -1) window.currentModData[idxM][currentUploadColumn] = imgUrl;
 
                 if (document.getElementById('panel-ingresos').classList.contains('active') || document.getElementById('panel-egresos').classList.contains('active')) {
                     renderTablaRegistros();
                 } else if (document.getElementById('panel-editar').classList.contains('active')) {
                     renderTablaModificar();
                 }
-
-            } catch (err) { mostrarToast(err.message, 'error'); } finally { btn.disabled = false; btn.innerHTML = originalText; }
+            } catch (err) {
+                mostrarToast(err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalText;
+            }
         }
 
         function verImagen(url) {
@@ -1667,7 +1413,7 @@ html[data-theme="photon-dark"] {
             const sala   = p.sala?.nombre_sala   || '—';
             const monto  = formatearMonto(p.monto);
             document.getElementById('galeriaInfo').textContent =
-                `${fecha} · ${origen} → ${sala} · ${monto} · ${item.tipo}`;
+                `${sala} · ${monto}`;
 
             document.getElementById('galeriaCounter').textContent =
                 `${galeriaIndex + 1} / ${galeriaItems.length}`;
