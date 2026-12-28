@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de gestión</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/main.css">
+    <script>
+        (function () {
+            var themes = {
+                'yotsuba': 0, 'yotsuba-b': 0, 'tomorrow': 0, 'tomorrow-night': 1, 'photon': 0, 'photon-dark': 1,
+                'solarized-light': 0, 'catppuccin-latte': 0, 'github-light': 0,
+                'dracula': 1, 'nord': 1, 'solarized-dark': 1, 'monokai': 1, 'gruvbox-dark': 1,
+                'one-dark': 1, 'tokyo-night': 1, 'catppuccin-mocha': 1, 'github-dark': 1
+            };
+            var theme = localStorage.getItem('theme');
+            if (!(theme in themes)) theme = 'yotsuba';
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.classList.toggle('dark', !!themes[theme]);
+        })();
+    </script>
+    <style>
+        body { display: flex; }
+
+        .sidebar {
+            position: sticky;
+            top: 0;
+            display: flex;
+            flex: 0 0 260px;
+            flex-direction: column;
+            height: 100vh;
+            padding: 1.75rem 1rem;
+            background: var(--surface);
+            border-right: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: .75rem;
+            padding: 0 .75rem 2rem;
+            color: var(--text);
+            font-size: .95rem;
+            font-weight: 700;
+        }
+
+        .brand-icon {
+            display: grid;
+            width: 38px;
+            height: 38px;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--primary);
+            color: var(--on-accent);
+        }
+
+        .nav-label {
+            padding: 0 .75rem;
+            margin-bottom: .65rem;
+            color: var(--muted);
+            font-size: .65rem;
+            font-weight: 700;
+            letter-spacing: .12em;
+            text-transform: uppercase;
+        }
+
+        .sidebar nav { display: grid; gap: .4rem; }
+
+        .nav-link {
+            display: flex;
+            min-height: 48px;
+            align-items: center;
+            gap: .8rem;
+            padding: .7rem .8rem;
+            border: 1px solid transparent;
+            border-radius: 10px;
+            color: var(--muted);
+            font-size: .82rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background .2s, color .2s, border-color .2s;
+        }
+
+        .nav-link:hover, .nav-link:focus-visible {
+            border-color: var(--border);
+            background: var(--bg);
+            color: var(--text);
+            outline: none;
+        }
+
+        .nav-link i { width: 18px; text-align: center; }
+
+        .sidebar-note {
+            margin-top: auto;
+            padding: 1rem .75rem 0;
+            border-top: 1px solid var(--border);
+            color: var(--muted);
+            font-size: .7rem;
+            line-height: 1.6;
+        }
+
+        main {
+            width: min(100% - 260px, 1120px);
+            margin: 0 auto;
+            padding: clamp(2rem, 6vw, 5rem);
+        }
+
+        .eyebrow {
+            margin-bottom: .75rem;
+            color: var(--accent);
+            font-size: .7rem;
+            font-weight: 700;
+            letter-spacing: .14em;
+            text-transform: uppercase;
+        }
+
+        h1 {
+            max-width: 700px;
+            color: var(--text);
+            font-size: clamp(2rem, 5vw, 3.25rem);
+            letter-spacing: -.05em;
+            line-height: 1.12;
+        }
+
+        .intro {
+            max-width: 580px;
+            margin-top: 1rem;
+            color: var(--muted);
+            font-size: .95rem;
+            line-height: 1.7;
+        }
+
+        .page-links {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem;
+            margin-top: 2.5rem;
+        }
+
+        .page-card {
+            display: flex;
+            min-height: 190px;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+            color: var(--text);
+            text-decoration: none;
+            transition: transform .2s, border-color .2s;
+        }
+
+        .page-card:hover, .page-card:focus-visible {
+            transform: translateY(-3px);
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .card-icon {
+            display: grid;
+            width: 42px;
+            height: 42px;
+            margin-bottom: 1.1rem;
+            place-items: center;
+            border-radius: 12px;
+            background: var(--bg);
+            color: var(--primary);
+        }
+
+        .page-card strong { font-size: 1rem; }
+        .page-card span { margin-top: .45rem; color: var(--muted); font-size: .78rem; }
+        .card-arrow { margin-top: auto; padding-top: 1rem; color: var(--primary); }
+
+        @media (max-width: 700px) {
+            body { display: block; }
+            .sidebar {
+                position: static;
+                width: 100%;
+                height: auto;
+                padding: .85rem 1rem;
+                border-right: 0;
+                border-bottom: 1px solid var(--border);
+            }
+            .brand { padding: 0 .25rem .75rem; }
+            .nav-label, .sidebar-note { display: none; }
+            .sidebar nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .nav-link { justify-content: center; padding: .6rem; }
+            main { width: 100%; padding: 2rem 1.25rem; }
+            .page-links { grid-template-columns: 1fr; margin-top: 1.75rem; }
+            .page-card { min-height: 160px; }
+        }
+    </style>
+</head>
+<body class="text-xs custom-scrollbar">
+    <aside class="sidebar" aria-label="Navegación principal">
+        <div class="brand">
+            <span class="brand-icon" aria-hidden="true"><i class="fa-solid fa-layer-group"></i></span>
+            <span>Panel de gestión</span>
+        </div>
+        <p class="nav-label">Módulos</p>
+        <nav>
+            <a class="nav-link" href="prestamos.html">
+                <i class="fa-solid fa-hand-holding-dollar" aria-hidden="true"></i>
+                <span>Préstamos</span>
+            </a>
+            <a class="nav-link" href="recaudo.html">
+                <i class="fa-solid fa-money-bill-transfer" aria-hidden="true"></i>
+                <span>Recaudo</span>
+            </a>
+        </nav>
+        <p class="sidebar-note">Selecciona un módulo para continuar.</p>
+    </aside>
+
+    <main>
+        <p class="eyebrow">Administración</p>
+        <h1>¿Qué deseas gestionar hoy?</h1>
+        <p class="intro">Accede rápidamente a los módulos de préstamos y recaudo desde este panel.</p>
+
+        <section class="page-links" aria-label="Módulos disponibles">
+            <a class="page-card" href="prestamos.html">
+                <span class="card-icon" aria-hidden="true"><i class="fa-solid fa-hand-holding-dollar"></i></span>
+                <strong>Préstamos</strong>
+                <span>Consulta y administra los préstamos.</span>
+                <span class="card-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+            <a class="page-card" href="recaudo.html">
+                <span class="card-icon" aria-hidden="true"><i class="fa-solid fa-money-bill-transfer"></i></span>
+                <strong>Recaudo</strong>
+                <span>Gestiona los pagos y el recaudo.</span>
+                <span class="card-arrow" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span>
+            </a>
+        </section>
+    </main>
+</body>
+</html>
