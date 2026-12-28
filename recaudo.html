@@ -1,0 +1,1815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Recaudo · Panel</title>
+<!-- Fuentes e Iconos -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+  /* ════════ VARIABLES ════════ */
+  :root, html[data-theme="yotsuba"] {
+    --bg:#ffffee; --surface:#f0e0d6; --border:#d9bfb7; --text:#800000; --muted:#a05a50; --input-bg:#fff8ef;
+    --primary:#800000; --primary-hover:#5e0000; --accent:#af0a0f; --accent2:#cc1105; --on-accent:#ffffff;
+    --success:#117743; --danger:#cc1105;
+}
+html[data-theme="yotsuba-b"] {
+    --bg:#eef2ff; --surface:#d6daf0; --border:#b7c5d9; --text:#000000; --muted:#34345c; --input-bg:#e6ebff;
+    --primary:#34345c; --primary-hover:#22223f; --accent:#0f0c5d; --accent2:#dd0000; --on-accent:#ffffff;
+    --success:#117743; --danger:#dd0000;
+}
+html[data-theme="tomorrow"] {
+    --bg:#ffffff; --surface:#f5f5f5; --border:#d6d6d6; --text:#4d4d4c; --muted:#8e908c; --input-bg:#efefef;
+    --primary:#4271ae; --primary-hover:#325a8c; --accent:#8959a8; --accent2:#4271ae; --on-accent:#ffffff;
+    --success:#718c00; --danger:#c82829;
+}
+html[data-theme="tomorrow-night"] {
+    --bg:#1d1f21; --surface:#282a2e; --border:#373b41; --text:#c5c8c6; --muted:#969896; --input-bg:#222427;
+    --primary:#81a2be; --primary-hover:#6a8aa6; --accent:#b294bb; --accent2:#81a2be; --on-accent:#1d1f21;
+    --success:#b5bd68; --danger:#cc6666;
+}
+html[data-theme="photon"] {
+    --bg:#dddddd; --surface:#f7f7f7; --border:#cccccc; --text:#333333; --muted:#777777; --input-bg:#eeeeee;
+    --primary:#ff6600; --primary-hover:#cc5200; --accent:#ff6600; --accent2:#e65c00; --on-accent:#ffffff;
+    --success:#2e8b2e; --danger:#cc0000;
+}
+html[data-theme="photon-dark"] {
+    --bg:#1a1a1a; --surface:#262626; --border:#3a3a3a; --text:#dddddd; --muted:#999999; --input-bg:#202020;
+    --primary:#ff6600; --primary-hover:#e65c00; --accent:#ff7a1a; --accent2:#ff6600; --on-accent:#ffffff;
+    --success:#4caf50; --danger:#ef5350;
+}
+
+/* Texto sobre botones de acento según el tema (reemplaza los colores fijos de html.dark) */
+.btn-primary, .magic-panel .r-btn, #loginOverlay button { color: var(--on-accent) !important; }
+.img-preview-btn.filled {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+<script>
+    (function () {
+        var THEMES = { 'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1 };
+        var t = localStorage.getItem('theme');
+        if (!(t in THEMES)) t = 'yotsuba';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.toggle('dark', !!THEMES[t]);
+    })();
+</script>
+
+
+  html { color-scheme: light; }
+  html.dark { color-scheme: dark; }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Sora', sans-serif; }
+
+  body {
+    background-color: var(--bg); color: var(--text);
+    min-height: 100vh; overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+
+  /* ════════ NAV HEADER ════════ */
+  .nav-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+  .nav-brand {
+    font-size: 18px; font-weight: 800; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .nav-brand i { color: var(--primary); font-size: 20px; }
+
+  /* ════════ TAB BAR ════════ */
+  .tab-bar {
+    display: flex; gap: 8px;
+    padding: 0 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    padding: 12px 16px;
+    border: none; background: transparent;
+    color: var(--muted); font-weight: 700; font-size: 13px;
+    cursor: pointer; border-bottom: 2px solid transparent;
+    transition: all 0.15s ease;
+    display: flex; align-items: center; gap: 6px;
+    font-family: 'Sora', sans-serif;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+  .tab-btn i { font-size: 14px; }
+
+  /* ════════ SWITCH DARK MODE ════════ */
+  .dm-switch-wrap { display: flex; align-items: center; gap: 8px; }
+  .dm-label { font-size: 14px; }
+  .dm-toggle {
+    position: relative; display: inline-block;
+    width: 38px; height: 22px; cursor: pointer;
+  }
+  .dm-toggle input { opacity: 0; width: 0; height: 0; }
+  .dm-track {
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background-color: var(--border); border-radius: 20px;
+    transition: .3s;
+  }
+  .dm-knob {
+    position: absolute; height: 16px; width: 16px;
+    left: 3px; bottom: 3px;
+    background-color: white; border-radius: 50%;
+    transition: .3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+  }
+  .dm-toggle input:checked + .dm-track { background-color: var(--primary); }
+  .dm-toggle input:checked ~ .dm-knob { transform: translateX(16px); }
+  html.dark .dm-knob { background-color: #12021F; }
+
+  /* ════════ LAYOUT ════════ */
+  main { padding: 24px 20px; max-width: 1400px; margin: 0 auto; }
+  .view-section { display: none; animation: fadeIn 0.2s ease-in-out; }
+  .view-section.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 20px;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+  .card-header {
+    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap:10px;
+  }
+  .card h2 {
+    font-size: 13px; text-transform: uppercase; letter-spacing: .8px;
+    color: var(--muted); margin: 0; font-weight: 700;
+  }
+
+  /* ════════ FORM ════════ */
+  .grid-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .grid-form .span2 { grid-column: span 2; }
+  .grid-form .span4 { grid-column: span 4; }
+
+  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
+  .hint { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--input-bg);
+    color: var(--text); font-size: 14px; outline: none;
+    transition: border-color .15s ease, background-color 0.3s ease;
+    font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+  }
+  input[type="hidden"] { display: none; }
+  textarea { resize: vertical; min-height: 44px; }
+  input[type="checkbox"] { width: auto; accent-color: var(--primary); transform: scale(1.1); cursor: pointer; }
+
+  .check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 24px; cursor: pointer; }
+  .check label { margin: 0; cursor: pointer; }
+
+  /* ════════ BOTONES ════════ */
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px;
+    font-weight: 600; transition: all .15s ease;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit;
+  }
+  .btn:hover { background: var(--input-bg); border-color: var(--muted); }
+  .btn:disabled { opacity: .55; cursor: not-allowed; }
+  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--input-bg); }
+  .btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
+  .btn.success { background: var(--success); border-color: var(--success); color: white; }
+  .btn.success:hover { background: #15803d; border-color: #15803d; }
+  .btn.danger { color: var(--danger); border-color: var(--border); background: transparent; }
+  .btn.danger:hover { background: var(--input-bg); }
+
+  /* ════════ FILTROS Y STATS ════════ */
+  .filters {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
+  .stat {
+    background: var(--input-bg); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+  }
+  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 600; }
+  .stat .v { font-size: 18px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  .stat.count .v  { color: var(--text); }
+  .stat.soles .v  { color: var(--accent); }
+  .stat.dolares .v{ color: var(--accent); }
+  .stat.total .v  { color: var(--primary); }
+
+  /* ════════ TABLA ════════ */
+  .table-wrap { overflow: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 900px; }
+  thead th {
+    position: sticky; top: 0; background: var(--input-bg); text-align: left;
+    padding: 12px 14px; font-size: 11.5px; letter-spacing: .6px;
+    color: var(--muted); text-transform: uppercase;
+    border-bottom: 1px solid var(--border); font-weight: 700;
+  }
+  tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
+  tbody tr:hover { background: var(--input-bg); }
+  tbody tr:last-child td { border-bottom: none; }
+
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td.obs { max-width: 260px; color: var(--muted); font-size: 12.5px; vertical-align: top; }
+
+  /* ════════ SORTABLE HEADERS ════════ */
+  th.sortable { cursor: pointer; user-select: none; transition: color .15s ease; }
+  th.sortable:hover { color: var(--text); }
+  th.sortable .sort-ind {
+    display: inline-block; margin-left: 5px; font-size: 9.5px;
+    opacity: .35; transition: opacity .15s ease, color .15s ease; font-weight: 400;
+  }
+  th.sortable[data-sort-dir="asc"] .sort-ind,
+  th.sortable[data-sort-dir="desc"] .sort-ind { opacity: 1; color: var(--accent); }
+  th.sortable[data-sort-dir="asc"],
+  th.sortable[data-sort-dir="desc"] { color: var(--text); }
+
+  /* ════════ INPUT CONTEO (REPORTE) ════════ */
+  .conteo-input {
+    width: 140px; padding: 5px 8px;
+    background: transparent; border: 1px dashed var(--border);
+    border-radius: 8px; color: var(--text); font-size: 12.5px;
+    font-family: inherit; cursor: pointer; transition: all .15s ease;
+  }
+  .conteo-input:hover { border-color: var(--accent); background: var(--input-bg); }
+  .conteo-input:focus {
+    border-style: solid; border-color: var(--accent);
+    background: var(--input-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    outline: none;
+  }
+  .conteo-input.saving { opacity: .6; pointer-events: none; }
+  .conteo-input.saved { border-style: solid; border-color: var(--success); }
+
+  /* ════════ INPUTS EDITABLES (TAB EDITAR) ════════ */
+  .editable-input {
+    width: 100%; min-width: 80px;
+    padding: 6px 8px;
+    background: transparent; border: 1px dashed var(--border);
+    border-radius: 8px; color: var(--text); font-size: 13px;
+    font-family: inherit; cursor: pointer; transition: all .15s ease;
+    box-sizing: border-box;
+  }
+  .editable-input:hover { border-color: var(--accent); background: var(--input-bg); }
+  .editable-input:focus {
+    border-style: solid; border-color: var(--accent);
+    background: var(--input-bg);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
+    outline: none;
+  }
+  .editable-input.saving { opacity: .6; pointer-events: none; }
+  .editable-input.saved { border-style: solid; border-color: var(--success); }
+
+  .pill {
+    display: inline-block; padding: 3px 9px; border-radius: 999px;
+    font-size: 11.5px; background: var(--input-bg); border: 1px solid var(--border);
+    color: var(--text); font-weight: 500;
+  }
+
+  /* ════════ GRUPOS (NUEVO DISEÑO FLAT ALINEADO) ════════ */
+  tr.group-row { cursor: pointer; user-select: none; }
+  tr.group-row td {
+    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 14px;
+    font-weight: 600;
+  }
+  tr.group-row:hover td { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
+  
+  tr.group-row .caret {
+    display: inline-block; width: 14px; color: var(--accent); font-size: 11px;
+  }
+  
+  tr.group-detail-row td { background: var(--bg); }
+  tr.group-detail-row:hover td { background: var(--input-bg); }
+
+  .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
+
+  /* ════════ MULTI-SELECT ════════ */
+  .multi { position: relative; }
+  .multi-trigger {
+    width: 100%; padding: 10px 12px; background: var(--input-bg); border: 1px solid var(--border);
+    border-radius: 10px; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer;
+    display: flex; align-items: center; gap: 6px; transition: border-color .15s ease; text-align: left;
+  }
+  .multi-trigger:hover, .multi-trigger.open, .multi-trigger.has-selection { border-color: var(--accent); }
+  .multi-trigger .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .multi-trigger .badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+  html.dark .multi-trigger .badge { color: #12021F; }
+  .multi-trigger .caret { color: var(--muted); font-size: 11px; transition: transform .15s; }
+  .multi-trigger.open .caret { transform: rotate(180deg); }
+
+  .multi-panel {
+    display: none; position: absolute; top: calc(100% + 4px); left: 0; right: auto;
+    min-width: 280px; max-width: min(360px, 90vw); z-index: 50;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 8px; flex-direction: column;
+  }
+  .multi-panel.open { display: flex; }
+  .multi-search { padding: 7px 10px; font-size: 13px; margin-bottom: 6px; }
+  .multi-options { overflow-y: auto; max-height: 220px; padding: 2px; }
+  .multi-option { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
+  .multi-option:hover { background: var(--input-bg); }
+  .multi-option input[type="checkbox"] { margin: 0; }
+  .multi-empty { padding: 12px; color: var(--muted); font-size: 12.5px; text-align: center; }
+  .multi-actions { display: flex; gap: 6px; padding-top: 6px; margin-top: 6px; border-top: 1px solid var(--border); }
+  .multi-actions .btn { padding: 5px 10px; font-size: 12px; flex: 1; justify-content: center; }
+
+  .toast {
+    position: fixed; bottom: 22px; right: 22px; z-index: 100;
+    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--success);
+    color: var(--text); padding: 12px 16px; border-radius: 12px; font-size: 13.5px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.25); transform: translateY(140%);
+    transition: transform .35s ease, background-color 0.3s ease; max-width: 340px;
+  }
+  .toast.show { transform: translateY(0); }
+  .toast.err  { border-left-color: var(--danger); }
+  .toast.warn { border-left-color: var(--warning); }
+
+  @media (max-width: 960px) {
+    .grid-form { grid-template-columns: repeat(2, 1fr); }
+    .grid-form .span2, .grid-form .span4 { grid-column: span 2; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 560px) {
+    .grid-form { grid-template-columns: 1fr; }
+    .grid-form .span2, .grid-form .span4 { grid-column: span 1; }
+    .stats { grid-template-columns: 1fr; }
+    main { padding: 16px; }
+    .tab-btn { padding: 12px 10px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ════════ HEADER NAV ════════ -->
+<div class="nav-header">
+  <div class="nav-brand">
+    <i class="fa-solid fa-building-columns"></i> RECAUDO
+  </div>
+  <div class="flex items-center gap-2" style="display:flex; align-items:center;">
+    <div class="theme-wrap">
+        <label for="themeSelect" class="dm-label">Tema</label>
+            <select id="themeSelect" class="theme-select" onchange="setTheme(this.value)">
+                <option value="yotsuba">Yotsuba</option>
+                <option value="yotsuba-b">Yotsuba B</option>
+                <option value="tomorrow">Tomorrow</option>
+                <option value="tomorrow-night">Tomorrow Night</option>
+                <option value="photon">Photon</option>
+                <option value="photon-dark">Photon Dark</option>
+            </select>
+        </div>
+  </div>
+</div>
+
+<!-- ════════ TABS ════════ -->
+<div class="tab-bar">
+  <button class="tab-btn active" data-tab="registrar" onclick="switchTab('registrar')">
+    <i class="fa-solid fa-arrow-turn-down"></i> REGISTRAR
+  </button>
+  <button class="tab-btn" data-tab="reporte" onclick="switchTab('reporte')">
+    <i class="fa-solid fa-chart-pie"></i> REPORTE
+  </button>
+  <button class="tab-btn" data-tab="editar" onclick="switchTab('editar')">
+    <i class="fa-solid fa-pen"></i> EDITAR
+  </button>
+</div>
+
+<main>
+  <!-- ════════ VISTA: REGISTRAR ════════ -->
+  <div id="view-registrar" class="view-section active">
+    <section class="card" style="max-width: 900px; margin: 0 auto;">
+      <h2>Nuevo registro de recaudo</h2>
+      <form id="formRecaudo">
+        <div class="grid-form">
+          <div>
+            <label>Fecha *</label>
+            <input type="date" id="f_fecha" required />
+          </div>
+
+          <div>
+            <label>Personal (Finanzas)</label>
+            <div class="multi" id="f_persona_wrap">
+              <button type="button" class="multi-trigger" id="f_persona_trigger">
+                <span class="label" id="f_persona_label">Todos</span>
+                <span class="caret">▾</span>
+              </button>
+              <div class="multi-panel" id="f_persona_panel">
+                <input type="text" class="multi-search" id="f_persona_search" placeholder="Buscar persona…">
+                <div class="multi-options" id="f_persona_options"></div>
+                <div class="multi-actions">
+                  <button type="button" class="btn" id="f_persona_clear">Limpiar</button>
+                  <button type="button" class="btn" id="f_persona_all">Todos</button>
+                </div>
+              </div>
+            </div>
+            <div class="hint">Acota la lista de salas abajo.</div>
+          </div>
+
+          <div class="span2">
+            <label>Sala *</label>
+            <input type="text" id="f_sala_input" list="f_sala_list"
+              placeholder="Escribe o selecciona una sala…" autocomplete="off" />
+            <datalist id="f_sala_list"></datalist>
+            <input type="hidden" id="f_sala_hidden" />
+          </div>
+
+          <div>
+            <label>Soles</label>
+            <input type="number" step="0.01" id="f_soles" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Dólares</label>
+            <input type="number" step="0.01" id="f_dolares" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Tipo de cambio</label>
+            <input type="number" step="0.01" id="f_tc" placeholder="0.00" />
+          </div>
+          <div>
+            <label>Recaudo</label>
+            <input type="number" step="0.01" id="f_recaudo" placeholder="0.00" />
+          </div>
+
+          <div class="span4">
+            <label>Observación</label>
+            <textarea id="f_obs" placeholder="Notas del registro…"></textarea>
+          </div>
+
+          <div class="check span2">
+            <input type="checkbox" id="f_auto" checked />
+            <label for="f_auto">Calcular recaudo automáticamente (Soles + Dólares × TC)</label>
+          </div>
+
+          <div class="span2" style="display:flex; justify-content:flex-end; align-items:flex-end; gap:8px">
+            <button type="button" class="btn" id="btnClear">Limpiar</button>
+            <button type="submit" class="btn primary" id="btnSave">💾 Guardar registro</button>
+          </div>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <!-- ════════ VISTA: REPORTE ════════ -->
+  <div id="view-reporte" class="view-section">
+    <section class="card">
+      <div class="card-header">
+        <h2>Reporte de recaudos</h2>
+        <button class="btn primary" onclick="exportToExcel()" title="Descargar vista actual en Excel">
+          <i class="fa-solid fa-file-excel"></i> Exportar a Excel
+        </button>
+      </div>
+
+      <div class="filters">
+        <div>
+          <label>Desde</label>
+          <input type="date" id="flt_desde" />
+        </div>
+        <div>
+          <label>Hasta</label>
+          <input type="date" id="flt_hasta" />
+        </div>
+        <div>
+          <label>Personal (Finanzas)</label>
+          <div class="multi" id="flt_persona_wrap">
+            <button type="button" class="multi-trigger" id="flt_persona_trigger">
+              <span class="label" id="flt_persona_label">Todos</span>
+              <span class="caret">▾</span>
+            </button>
+            <div class="multi-panel" id="flt_persona_panel">
+              <input type="text" class="multi-search" id="flt_persona_search" placeholder="Buscar persona…">
+              <div class="multi-options" id="flt_persona_options"></div>
+              <div class="multi-actions">
+                <button type="button" class="btn" id="flt_persona_clear">Limpiar</button>
+                <button type="button" class="btn" id="flt_persona_all">Todos</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <label>Sala</label>
+          <input type="text" id="flt_sala_input" list="flt_sala_list"
+            placeholder="Todas…" autocomplete="off" />
+          <datalist id="flt_sala_list"></datalist>
+          <input type="hidden" id="flt_sala_hidden" />
+        </div>
+        <div>
+          <label>Buscar (obs.)</label>
+          <input type="text" id="flt_q" placeholder="texto…" />
+        </div>
+        <div>
+          <label>Agrupar por</label>
+          <select id="flt_group">
+            <option value="">Sin agrupar</option>
+            <option value="fecha">Fecha</option>
+            <option value="conteo">Conteo</option>
+            <option value="sala">Sala</option>
+            <option value="zona">Zona</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end">
+          <button class="btn" id="btnClearFilters" style="width:100%">Limpiar filtros</button>
+        </div>
+      </div>
+
+      <!-- TOGGLES DE COLUMNAS (REPORTE) -->
+      <div style="display:flex; align-items:center; gap:20px; margin-bottom:14px; padding: 0 4px;">
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:13px;">
+          <input type="checkbox" id="chk_rep_conteo" checked onchange="toggleColumna('conteo', this.checked)"> Mostrar Conteo
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:13px;">
+          <input type="checkbox" id="chk_rep_distrito" onchange="toggleColumna('distrito', this.checked)"> Mostrar Distrito
+        </label>
+      </div>
+
+      <div class="stats">
+        <div class="stat count"><div class="k">Registros</div><div class="v" id="s_count">—</div></div>
+        <div class="stat soles"><div class="k">Total Soles</div><div class="v" id="s_soles">—</div></div>
+        <div class="stat dolares"><div class="k">Total Dólares</div><div class="v" id="s_dolares">—</div></div>
+        <div class="stat total"><div class="k">Total Recaudo</div><div class="v" id="s_recaudo">—</div></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tbl-reporte">
+          <thead><tr id="thead-reporte"></tr></thead>
+          <tbody id="tbody-reporte"><tr><td colspan="10" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- ════════ VISTA: EDITAR ════════ -->
+  <div id="view-editar" class="view-section">
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <h2 style="margin-bottom: 4px;">Editar registros</h2>
+          <span class="hint" style="font-size:12px;">Haz clic en cualquier celda para modificar su valor. Se guarda automáticamente.</span>
+        </div>
+      </div>
+      
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:16px; margin-bottom: 16px;">
+        <!-- Filtros exclusivos de Editar -->
+        <div class="filters" style="grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); flex: 1; max-width: 650px; margin-bottom: 0;">
+          <div>
+            <label>Desde</label>
+            <input type="date" id="edt_desde" />
+          </div>
+          <div>
+            <label>Hasta</label>
+            <input type="date" id="edt_hasta" />
+          </div>
+          <div>
+            <label>Filtrar por Sala</label>
+            <input type="text" id="edt_sala_input" list="edt_sala_list"
+              placeholder="Todas las salas…" autocomplete="off" />
+            <datalist id="edt_sala_list"></datalist>
+            <input type="hidden" id="edt_sala_hidden" />
+          </div>
+        </div>
+        
+        <!-- TOGGLES DE COLUMNAS (EDITAR) -->
+        <div style="display:flex; align-items:center; gap:20px; margin-bottom: 8px;">
+          <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:13px;">
+            <input type="checkbox" id="chk_edt_conteo" checked onchange="toggleColumna('conteo', this.checked)"> Mostrar Conteo
+          </label>
+          <label style="display:flex; align-items:center; gap:8px; margin:0; cursor:pointer; font-size:13px;">
+            <input type="checkbox" id="chk_edt_distrito" onchange="toggleColumna('distrito', this.checked)"> Mostrar Distrito
+          </label>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr id="thead-editar"></tr></thead>
+          <tbody id="tbody-editar"><tr><td colspan="10" class="empty">Cargando…</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  /* ============================ TEMA ============================ */
+  const THEMES = { 'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1 };
+
+    function setTheme(t) {
+        if (!(t in THEMES)) t = 'yotsuba';
+        document.documentElement.setAttribute('data-theme', t);
+        document.documentElement.classList.toggle('dark', !!THEMES[t]);
+        localStorage.setItem('theme', t);
+        const sel = document.getElementById('themeSelect');
+        if (sel) sel.value = t;
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const t = localStorage.getItem('theme');
+        const sel = document.getElementById('themeSelect');
+        if (sel) sel.value = (t in THEMES) ? t : 'yotsuba';
+        checkSession();
+    });
+
+
+  /* ============================ NAVEGACIÓN DE TABS ============================ */
+  function switchTab(tabId) {
+    document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    
+    document.getElementById('view-' + tabId).classList.add('active');
+    document.querySelector(`.tab-btn[data-tab="${tabId}"]`).classList.add('active');
+
+    if (tabId === 'editar') {
+      renderEditarTable();
+    }
+  }
+
+  /* ============================ CONFIG ============================ */
+  const SB_URL = 'https://wzjyvxeuauseaibvbdqo.supabase.co/rest/v1';
+  const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Ind6anl2eGV1YXVzZWFpYnZiZHFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzExNTU4OTYsImV4cCI6MjA4NjczMTg5Nn0.4vz8mrugKh2ribm8zgh4_cxhN5rFdAizkzXQgZJLcb8';
+  const AUTH = { 'apikey': SB_KEY, 'Authorization': `Bearer ${SB_KEY}` };
+  const R_HEADERS = { ...AUTH, 'Content-Type': 'application/json', 'Prefer': 'return=minimal' };
+
+  /* ============================ ESTADO ============================ */
+  let fullData = [];
+  let filteredResults = [];
+  let salaNameToId = {};
+  let salaIdToName = {};
+  let allSalasIdToName = {}; 
+  let salaZonaMap = {}; // { id_sala: { zona, distrito } }
+  let idsConZonaGlobal = new Set();
+  let groupBy = '';
+  let sortState = { key: '', dir: 'asc' };
+  let expandedGroups = new Set();
+
+  // Toggles de columnas
+  let showColConteo = true;
+  let showColDistrito = false;
+
+  let personalData = [];
+  const selectedPersonasForm = new Set();
+  const selectedPersonasFilter = new Set();
+  let personasSalaIds = new Set();
+  let multiFormCtrl = null;
+  let multiFilterCtrl = null;
+
+  /* ============================ HELPERS ============================ */
+  const $ = (id) => document.getElementById(id);
+  const nf = new Intl.NumberFormat('es-PE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  function toast(msg, type = 'ok', ms = 3200) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.className = 'toast show' + (type === 'err' ? ' err' : type === 'warn' ? ' warn' : '');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => (t.className = 'toast'), ms);
+  }
+
+  async function api(path, opts = {}) {
+    const res = await fetch(SB_URL + path, opts);
+    if (!res.ok) {
+      let detail = '';
+      try { detail = await res.text(); } catch (e) {}
+      throw new Error(`HTTP ${res.status} · ${detail || res.statusText}`);
+    }
+    const txt = await res.text();
+    return txt ? JSON.parse(txt) : null;
+  }
+
+  function numOrNull(v) {
+    if (v === '' || v === null || v === undefined) return null;
+    const n = Number(v);
+    return Number.isFinite(n) ? n : null;
+  }
+  function fmtNum(v) {
+    return (v === null || v === undefined || v === '') ? '—' : nf.format(Number(v));
+  }
+  function fmtDate(d) {
+    if (!d) return '—';
+    const s = String(d).slice(0, 10);
+    const [y, m, day] = s.split('-');
+    return `${day}/${m}/${y}`;
+  }
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function getTotals() {
+    let sumSoles = 0, sumDolares = 0, sumRecaudo = 0;
+    filteredResults.forEach((r) => {
+      sumSoles += Number(r.soles) || 0;
+      sumDolares += Number(r.dolares) || 0;
+      sumRecaudo += getRecaudoValue(r);
+    });
+    return { sumSoles, sumDolares, sumRecaudo };
+  }
+
+  /* ============================ CARGA DE DATOS ============================ */
+  async function loadSalas() {
+    const [salas, zonas] = await Promise.all([
+      api('/nombre_salas?select=id_sala,nombre_sala&order=nombre_sala.asc', { headers: AUTH }),
+      api('/zonas_recaudo?select=id_sala,zona,distrito', { headers: AUTH }),
+    ]);
+    
+    idsConZonaGlobal = new Set();
+    salaZonaMap = {};
+    
+    (zonas || []).forEach(z => {
+      idsConZonaGlobal.add(String(z.id_sala));
+      salaZonaMap[String(z.id_sala)] = {
+        zona: z.zona,
+        distrito: z.distrito
+      };
+    });
+
+    salaNameToId = {};
+    salaIdToName = {};
+    allSalasIdToName = {};
+
+    (salas || []).forEach(s => {
+      allSalasIdToName[String(s.id_sala)] = s.nombre_sala;
+    });
+
+    const salasValidas = (salas || []).filter(s => idsConZonaGlobal.has(String(s.id_sala)));
+    salasValidas.forEach((s) => {
+      salaIdToName[String(s.id_sala)] = s.nombre_sala;
+      if (s.nombre_sala) salaNameToId[s.nombre_sala] = s.id_sala;
+    });
+    
+    cargarSalasOriginales('f_sala_list');
+    cargarSalasOriginales('flt_sala_list');
+    cargarSalasOriginales('edt_sala_list');
+  }
+
+  function cargarSalasOriginales(listId) {
+    const elList = document.getElementById(listId);
+    if (!elList) return;
+    let html = '';
+    Object.keys(salaNameToId).forEach(name => {
+      html += `<option value="${escapeHtml(name)}">`;
+    });
+    elList.innerHTML = html;
+  }
+
+  async function aplicarFiltroPersonalASala(personaIds, inputId, hiddenId, listId) {
+    const elList = document.getElementById(listId);
+    document.getElementById(inputId).value = '';
+    document.getElementById(hiddenId).value = '';
+    if (!personaIds || !personaIds.length) {
+      cargarSalasOriginales(listId);
+      return;
+    }
+    try {
+      const inClause = personaIds.map(id => `"${id}"`).join(',');
+      const resAsig = await fetch(
+        `${SB_URL}/asignacion?id_persona=in.(${inClause})&select=id_sala,nombre_salas:id_sala(nombre_sala)&order=id_sala.asc`,
+        { headers: AUTH }
+      );
+      if (resAsig.ok) {
+        const asignaciones = await resAsig.json();
+        const seen = new Set();
+        let htmlAsig = '';
+        asignaciones.forEach(a => {
+          if (a.nombre_salas && idsConZonaGlobal.has(String(a.id_sala)) && !seen.has(String(a.id_sala))) {
+            seen.add(String(a.id_sala));
+            htmlAsig += `<option value="${escapeHtml(a.nombre_salas.nombre_sala)}">`;
+          }
+        });
+        elList.innerHTML = htmlAsig;
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  async function recomputePersonasSalaIds() {
+    personasSalaIds = new Set();
+    const ids = [...selectedPersonasFilter];
+    if (!ids.length) return;
+    try {
+      const inClause = ids.map(id => `"${id}"`).join(',');
+      const res = await fetch(
+        `${SB_URL}/asignacion?id_persona=in.(${inClause})&select=id_sala`,
+        { headers: AUTH }
+      );
+      if (res.ok) {
+        const rows = await res.json();
+        rows.forEach(r => personasSalaIds.add(String(r.id_sala)));
+      }
+    } catch (e) { console.error(e); }
+  }
+
+  async function loadPersonalFinanzas() {
+    personalData = [];
+    try {
+      const cargos = await api('/cargos?select=id_cargo&area=eq.Finanzas', { headers: AUTH });
+      const idCargos = (cargos || []).map(c => c.id_cargo);
+      if (!idCargos.length) return;
+      const inIds = idCargos.map(id => `"${id}"`).join(',');
+      personalData = await api(
+        `/personal?select=id_persona,NOMBRE,id_cargo&id_cargo=in.(${inIds})&order=NOMBRE.asc`,
+        { headers: AUTH }
+      ) || [];
+    } catch (e) {
+      console.error(e);
+      toast('Error al cargar personal: ' + e.message, 'err', 5000);
+    }
+  }
+
+  async function loadRecaudo() {
+    $('tbody-reporte').innerHTML = '<tr><td colspan="10" class="empty">Cargando…</td></tr>';
+    $('tbody-editar').innerHTML = '<tr><td colspan="10" class="empty">Cargando…</td></tr>';
+    try {
+      fullData = await api('/recaudo?select=*&order=fecha.desc,id_recaudo.desc', { headers: AUTH }) || [];
+      applyFilters();
+      if ($('view-editar').classList.contains('active')) {
+        renderEditarTable();
+      }
+    } catch (e) {
+      $('tbody-reporte').innerHTML = `<tr><td colspan="10" class="empty">Error: ${e.message}</td></tr>`;
+      $('tbody-editar').innerHTML = `<tr><td colspan="10" class="empty">Error: ${e.message}</td></tr>`;
+      toast('Error al cargar recaudo: ' + e.message, 'err', 5000);
+    }
+  }
+
+  function getRecaudoValue(r) {
+    if (r.recaudo !== null && r.recaudo !== undefined) return Number(r.recaudo);
+    const soles = Number(r.soles) || 0;
+    const dolares = Number(r.dolares) || 0;
+    const tc = Number(r.tc) || 0;
+    return soles + dolares * tc;
+  }
+
+  /* ============================ MULTI-SELECT ============================ */
+  function setupMulti(prefix, getData, getSelected, onChange) {
+    const trigger  = document.getElementById(prefix + '_trigger');
+    const panel    = document.getElementById(prefix + '_panel');
+    const options  = document.getElementById(prefix + '_options');
+    const labelEl  = document.getElementById(prefix + '_label');
+    const searchEl = document.getElementById(prefix + '_search');
+    const clearBtn = document.getElementById(prefix + '_clear');
+    const allBtn   = document.getElementById(prefix + '_all');
+    const wrapper  = document.getElementById(prefix + '_wrap');
+
+    function updateLabel() {
+      const sel = getSelected();
+      if (!sel.size) {
+        labelEl.textContent = 'Todos';
+        trigger.classList.remove('has-selection');
+      } else {
+        labelEl.innerHTML = `Personal <span class="badge">${sel.size}</span>`;
+        trigger.classList.add('has-selection');
+      }
+    }
+
+    function renderOptions() {
+      const data = getData();
+      const sel = getSelected();
+      const q = searchEl.value.trim().toLowerCase();
+      const list = q
+        ? data.filter(p => (p.NOMBRE || '').toLowerCase().includes(q) || String(p.id_persona).toLowerCase().includes(q))
+        : data;
+      if (!list.length) {
+        options.innerHTML = '<div class="multi-empty">Sin resultados</div>';
+        return;
+      }
+      options.innerHTML = list.map(p => `
+        <label class="multi-option">
+          <input type="checkbox" data-id="${escapeHtml(p.id_persona)}" ${sel.has(p.id_persona) ? 'checked' : ''}>
+          <span>${escapeHtml(p.NOMBRE || p.id_persona)}</span>
+        </label>
+      `).join('');
+      options.querySelectorAll('input[type=checkbox]').forEach(cb => {
+        cb.addEventListener('change', () => {
+          const s = getSelected();
+          if (cb.checked) s.add(cb.dataset.id);
+          else s.delete(cb.dataset.id);
+          updateLabel();
+          onChange();
+        });
+      });
+    }
+
+    function openPanel() {
+      document.querySelectorAll('.multi-panel.open').forEach(p => {
+        if (p !== panel) {
+          p.classList.remove('open');
+          const t = p.parentElement.querySelector('.multi-trigger');
+          if (t) t.classList.remove('open');
+        }
+      });
+      panel.classList.add('open');
+      trigger.classList.add('open');
+      searchEl.value = '';
+      renderOptions();
+      setTimeout(() => searchEl.focus(), 30);
+    }
+    function closePanel() {
+      panel.classList.remove('open');
+      trigger.classList.remove('open');
+    }
+
+    trigger.addEventListener('click', () => {
+      if (panel.classList.contains('open')) closePanel();
+      else openPanel();
+    });
+    document.addEventListener('click', (e) => {
+      if (!wrapper.contains(e.target)) closePanel();
+    });
+    searchEl.addEventListener('input', renderOptions);
+    clearBtn.addEventListener('click', () => {
+      getSelected().clear();
+      updateLabel();
+      renderOptions();
+      onChange();
+    });
+    allBtn.addEventListener('click', () => {
+      const s = getSelected();
+      getData().forEach(p => s.add(p.id_persona));
+      updateLabel();
+      renderOptions();
+      onChange();
+    });
+
+    return {
+      render: () => { updateLabel(); renderOptions(); },
+      close: closePanel,
+    };
+  }
+
+  async function onFormPersonasChange() {
+    await aplicarFiltroPersonalASala(
+      [...selectedPersonasForm],
+      'f_sala_input', 'f_sala_hidden', 'f_sala_list'
+    );
+  }
+
+  async function onFilterPersonasChange() {
+    await aplicarFiltroPersonalASala(
+      [...selectedPersonasFilter],
+      'flt_sala_input', 'flt_sala_hidden', 'flt_sala_list'
+    );
+    await recomputePersonasSalaIds();
+    applyFilters();
+  }
+
+  /* ============================ FILTROS Y ORDEN ============================ */
+  function applyFilters() {
+    const desde = $('flt_desde').value;
+    const hasta = $('flt_hasta').value;
+    const sala = $('flt_sala_hidden').value;
+    const q = $('flt_q').value.trim().toLowerCase();
+    const filtrarPorPersona = selectedPersonasFilter.size > 0;
+
+    filteredResults = (fullData || []).filter((r) => {
+      const f = (r.fecha || '').slice(0, 10);
+      if (desde && f < desde) return false;
+      if (hasta && f > hasta) return false;
+      if (sala && String(r.sala) !== String(sala)) return false;
+      if (filtrarPorPersona && !personasSalaIds.has(String(r.sala))) return false;
+      if (q) {
+        const hay = `${r.observacion || ''} ${salaIdToName[String(r.sala)] || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    renderReporte();
+  }
+
+  function getSortValueRecord(r, key) {
+    switch (key) {
+      case 'fecha':    return (r.fecha || '').slice(0, 10);
+      case 'conteo':   return r.conteo ? String(r.conteo).slice(0, 10) : '';
+      case 'sala':     return Number(r.sala) || 0;
+      case 'soles':    return Number(r.soles) || 0;
+      case 'dolares':  return Number(r.dolares) || 0;
+      case 'tc':       return Number(r.tc) || 0;
+      case 'recaudo':  return getRecaudoValue(r);
+      default:         return '';
+    }
+  }
+
+  function sortRecords(rows) {
+    if (!sortState.key) return rows;
+    const k = sortState.key;
+    const dir = sortState.dir === 'asc' ? 1 : -1;
+    return [...rows].sort((a, b) => {
+      const va = getSortValueRecord(a, k);
+      const vb = getSortValueRecord(b, k);
+      if (va === '' && vb !== '') return 1;
+      if (vb === '' && va !== '') return -1;
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }
+
+  function sortGroups(groups) {
+    if (!sortState.key) {
+      return [...groups].sort((a, b) => {
+        if (a.key === '__none__') return 1;
+        if (b.key === '__none__') return -1;
+        return a.key.localeCompare(b.key);
+      });
+    }
+    const k = sortState.key;
+    const dir = sortState.dir === 'asc' ? 1 : -1;
+    return [...groups].sort((a, b) => {
+      if (a.key === '__none__') return 1;
+      if (b.key === '__none__') return -1;
+      let va, vb;
+      switch (k) {
+        case 'label':   va = a.key; vb = b.key; break;
+        case 'count':   va = a.count; vb = b.count; break;
+        case 'soles':   va = a.soles; vb = b.soles; break;
+        case 'dolares': va = a.dolares; vb = b.dolares; break;
+        case 'recaudo': va = a.recaudo; vb = b.recaudo; break;
+        default: return 0;
+      }
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }
+
+  function handleSort(key) {
+    if (sortState.key === key) {
+      if (sortState.dir === 'asc') sortState.dir = 'desc';
+      else { sortState.key = ''; sortState.dir = 'asc'; }
+    } else {
+      sortState.key = key;
+      sortState.dir = 'asc';
+    }
+    renderReporte();
+  }
+
+  function sortIndicator(key) {
+    const active = sortState.key === key;
+    const dir = active ? sortState.dir : '';
+    const symbol = !active ? '⇅' : (dir === 'asc' ? '▲' : '▼');
+    return `<span class="sort-ind">${symbol}</span>`;
+  }
+
+  /* ============================ TOGGLE COLUMNAS ============================ */
+  function toggleColumna(col, state) {
+    if (col === 'conteo') {
+      showColConteo = state;
+      document.getElementById('chk_rep_conteo').checked = state;
+      document.getElementById('chk_edt_conteo').checked = state;
+    } else if (col === 'distrito') {
+      showColDistrito = state;
+      document.getElementById('chk_rep_distrito').checked = state;
+      document.getElementById('chk_edt_distrito').checked = state;
+    }
+    renderReporte();
+    if ($('view-editar').classList.contains('active')) {
+      renderEditarTable();
+    }
+  }
+
+  /* ============================ RENDERIZADO: REPORTE ============================ */
+  function renderReporte() {
+    let sumSoles = 0, sumDolares = 0, sumRecaudo = 0;
+    filteredResults.forEach((r) => {
+      sumSoles += Number(r.soles) || 0;
+      sumDolares += Number(r.dolares) || 0;
+      sumRecaudo += getRecaudoValue(r);
+    });
+    $('s_count').textContent = filteredResults.length;
+    $('s_soles').textContent = 'S/ ' + nf.format(sumSoles);
+    $('s_dolares').textContent = '$ ' + nf.format(sumDolares);
+    $('s_recaudo').textContent = nf.format(sumRecaudo);
+
+    renderHeaderReporte();
+    if (groupBy) renderGrouped();
+    else renderNormal();
+  }
+
+  function renderHeaderReporte() {
+    const theadRow = $('thead-reporte');
+    
+    let h = `<th class="sortable" data-sort-key="fecha">Fecha ${sortIndicator('fecha')}</th>`;
+    if (showColConteo) h += `<th class="sortable" data-sort-key="conteo">Conteo <span style="font-size:10px; color:var(--muted); text-transform:none; font-weight:500">(editable)</span> ${sortIndicator('conteo')}</th>`;
+    h += `<th class="sortable" data-sort-key="sala">Sala ${sortIndicator('sala')}</th>`;
+    if (showColDistrito) h += `<th>Distrito</th>`;
+    h += `
+      <th class="sortable" data-sort-key="soles" style="text-align:right">Soles ${sortIndicator('soles')}</th>
+      <th class="sortable" data-sort-key="dolares" style="text-align:right">Dólares ${sortIndicator('dolares')}</th>
+      <th class="sortable" data-sort-key="tc" style="text-align:right">TC ${sortIndicator('tc')}</th>
+      <th class="sortable" data-sort-key="recaudo" style="text-align:right">Recaudo ${sortIndicator('recaudo')}</th>
+      <th>Observación</th>
+    `;
+    theadRow.innerHTML = h;
+
+    theadRow.querySelectorAll('th.sortable').forEach(th => {
+      if (th.dataset.sortKey === sortState.key) th.dataset.sortDir = sortState.dir;
+      else th.removeAttribute('data-sort-dir');
+    });
+  }
+
+  function renderNormal() {
+    const tbody = $('tbody-reporte');
+    const rows = sortRecords(filteredResults);
+
+    let baseCols = 7;
+    if (showColConteo) baseCols++;
+    if (showColDistrito) baseCols++;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="${baseCols}" class="empty">Sin registros para los filtros seleccionados.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r) => {
+      const salaName = salaIdToName[String(r.sala)] || (r.sala ?? '—');
+      const rec = getRecaudoValue(r);
+      const conteoVal = r.conteo ? String(r.conteo).slice(0, 10) : '';
+      const zData = salaZonaMap[String(r.sala)];
+      const distrito = zData && zData.distrito ? zData.distrito : '—';
+
+      let tds = `<td>${fmtDate(r.fecha)}</td>`;
+      if (showColConteo) {
+        tds += `<td>
+          <input type="date" class="conteo-input" value="${conteoVal}" data-id="${r.id_recaudo}"
+            title="Click para cambiar la fecha de conteo" onchange="updateConteo(this)" />
+        </td>`;
+      }
+      tds += `<td><span class="pill">${escapeHtml(String(salaName))}</span></td>`;
+      if (showColDistrito) {
+        tds += `<td>${escapeHtml(distrito)}</td>`;
+      }
+      tds += `
+        <td class="num">${r.soles == null ? '—' : fmtNum(r.soles)}</td>
+        <td class="num">${r.dolares == null ? '—' : fmtNum(r.dolares)}</td>
+        <td class="num">${r.tc == null ? '—' : Number(r.tc).toFixed(2)}</td>
+        <td class="num">${fmtNum(rec)}</td>
+        <td class="obs">${escapeHtml(r.observacion || '')}</td>
+      `;
+      return `<tr class="normal-row">${tds}</tr>`;
+    }).join('');
+
+    // Agregar Total General
+    const totals = getTotals();
+    let totalRowHtml = `
+      <tr class="total-row">
+        <td><strong>TOTAL GENERAL</strong></td>
+    `;
+    if (showColConteo) totalRowHtml += '<td></td>';
+    totalRowHtml += '<td></td>'; // Sala
+    if (showColDistrito) totalRowHtml += '<td></td>'; // Distrito
+    totalRowHtml += `
+        <td class="num"><strong>${fmtNum(totals.sumSoles)}</strong></td>
+        <td class="num"><strong>${fmtNum(totals.sumDolares)}</strong></td>
+        <td></td>
+        <td class="num"><strong>${fmtNum(totals.sumRecaudo)}</strong></td>
+        <td></td>
+      </tr>
+    `;
+    tbody.innerHTML += totalRowHtml;
+  }
+
+  function renderGrouped() {
+    const tbody = $('tbody-reporte');
+    
+    let totalCols = 7;
+    if (showColConteo) totalCols++;
+    if (showColDistrito) totalCols++;
+
+    if (!filteredResults.length) {
+      tbody.innerHTML = `<tr><td colspan="${totalCols}" class="empty">Sin registros para los filtros seleccionados.</td></tr>`;
+      return;
+    }
+
+    const groups = {};
+    filteredResults.forEach((r) => {
+      let key, label;
+      if (groupBy === 'fecha') {
+        const raw = (r.fecha || '').slice(0, 10);
+        key = raw || '__none__';
+        label = raw ? fmtDate(raw) : '(sin fecha)';
+      } else if (groupBy === 'conteo') {
+        const raw = r.conteo ? String(r.conteo).slice(0, 10) : '';
+        key = raw || '__none__';
+        label = raw ? fmtDate(raw) : '(sin conteo)';
+      } else if (groupBy === 'sala') {
+        key = String(r.sala ?? '__none__');
+        label = salaIdToName[String(r.sala)] || (r.sala != null ? `Sala ${r.sala}` : '(sin sala)');
+      } else if (groupBy === 'zona') {
+        const zData = salaZonaMap[String(r.sala)];
+        const zName = zData && zData.zona ? zData.zona : 'SIN ZONA';
+        key = zName;
+        label = zName;
+      }
+      
+      if (!groups[key]) groups[key] = { key, label, count: 0, soles: 0, dolares: 0, recaudo: 0, rows: [] };
+      const g = groups[key];
+      g.rows.push(r);
+      g.count++;
+      g.soles += Number(r.soles) || 0;
+      g.dolares += Number(r.dolares) || 0;
+      g.recaudo += getRecaudoValue(r);
+    });
+
+    const ordered = sortGroups(Object.values(groups));
+
+    let html = '';
+    
+    ordered.forEach((g) => {
+      const isOpen = expandedGroups.has(g.key);
+      
+      let emptyTds = '';
+      if (showColConteo) emptyTds += '<td></td>';
+      emptyTds += '<td></td>';
+      if (showColDistrito) emptyTds += '<td></td>';
+      emptyTds += '<td></td>';
+      emptyTds += '<td></td>';
+      emptyTds += '<td></td>';
+
+      html += `
+        <tr class="group-row ${isOpen ? 'expanded' : ''}" data-key="${escapeHtml(g.key)}">
+          <td><span class="caret">${isOpen ? '▼' : '▶'}</span><strong>${escapeHtml(g.label)}</strong></td>
+          ${emptyTds}
+          <td class="num"><strong>${fmtNum(g.recaudo)}</strong></td>
+          <td></td>
+        </tr>
+      `;
+
+      if (isOpen) {
+        const rowsOrdenadas = [...g.rows].sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || '')));
+        rowsOrdenadas.forEach(r => {
+          const salaName = salaIdToName[String(r.sala)] || (r.sala ?? '—');
+          const rec = getRecaudoValue(r);
+          const conteoVal = r.conteo ? String(r.conteo).slice(0, 10) : '';
+          const zData = salaZonaMap[String(r.sala)];
+          const distrito = zData && zData.distrito ? zData.distrito : '—';
+
+          let tds = `<td>${fmtDate(r.fecha)}</td>`;
+          if (showColConteo) {
+            tds += `<td>
+              <input type="date" class="conteo-input" value="${conteoVal}" data-id="${r.id_recaudo}"
+                title="Click para cambiar la fecha de conteo" onchange="updateConteo(this)" />
+            </td>`;
+          }
+          tds += `<td><span class="pill">${escapeHtml(String(salaName))}</span></td>`;
+          if (showColDistrito) {
+            tds += `<td>${escapeHtml(distrito)}</td>`;
+          }
+          tds += `
+            <td class="num">${r.soles == null ? '—' : fmtNum(r.soles)}</td>
+            <td class="num">${r.dolares == null ? '—' : fmtNum(r.dolares)}</td>
+            <td class="num">${r.tc == null ? '—' : Number(r.tc).toFixed(2)}</td>
+            <td class="num">${fmtNum(rec)}</td>
+            <td class="obs">${escapeHtml(r.observacion || '')}</td>
+          `;
+          
+          html += `<tr class="group-detail-row">${tds}</tr>`;
+        });
+      }
+    });
+
+    // Agregar Total General
+    const totals = getTotals();
+    html += `
+      <tr class="total-row">
+        <td><strong>TOTAL GENERAL</strong></td>
+    `;
+    if (showColConteo) html += '<td></td>';
+    html += '<td></td>'; // Sala
+    if (showColDistrito) html += '<td></td>'; // Distrito
+    html += `
+        <td class="num"><strong>${fmtNum(totals.sumSoles)}</strong></td>
+        <td class="num"><strong>${fmtNum(totals.sumDolares)}</strong></td>
+        <td></td>
+        <td class="num"><strong>${fmtNum(totals.sumRecaudo)}</strong></td>
+        <td></td>
+      </tr>
+    `;
+
+    tbody.innerHTML = html;
+  }
+
+  function toggleGroup(key) {
+    if (expandedGroups.has(key)) expandedGroups.delete(key);
+    else expandedGroups.add(key);
+    renderGrouped();
+    renderHeaderReporte();
+  }
+
+  /* ============================ RENDERIZADO: EDITAR ============================ */
+  function renderEditarTable() {
+    const theadRow = $('thead-editar');
+    const tbody = $('tbody-editar');
+
+    let h = `<th>Fecha</th>`;
+    if (showColConteo) h += `<th>Conteo</th>`;
+    h += `<th>Sala</th>`;
+    if (showColDistrito) h += `<th>Distrito</th>`;
+    h += `
+      <th style="text-align:right">Soles</th>
+      <th style="text-align:right">Dólares</th>
+      <th style="text-align:right">TC</th>
+      <th style="text-align:right">Recaudo</th>
+      <th>Observación</th>
+      <th></th>
+    `;
+    theadRow.innerHTML = h;
+
+    const salaFilter = $('edt_sala_hidden').value;
+    const desdeFilter = $('edt_desde').value;
+    const hastaFilter = $('edt_hasta').value;
+
+    let rows = [...fullData];
+    
+    // Aplicar filtros de fecha
+    if (desdeFilter) {
+      rows = rows.filter(r => String(r.fecha || '').slice(0, 10) >= desdeFilter);
+    }
+    if (hastaFilter) {
+      rows = rows.filter(r => String(r.fecha || '').slice(0, 10) <= hastaFilter);
+    }
+    // Aplicar filtro de sala
+    if (salaFilter) {
+      rows = rows.filter(r => String(r.sala) === String(salaFilter));
+    }
+    
+    rows = rows.sort((a, b) => String(b.fecha || '').localeCompare(String(a.fecha || ''))).slice(0, 100);
+
+    let baseCols = 8; 
+    if (showColConteo) baseCols++;
+    if (showColDistrito) baseCols++;
+
+    if (!rows.length) {
+      tbody.innerHTML = `<tr><td colspan="${baseCols}" class="empty">No hay registros.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = rows.map((r) => {
+      const optionsSala = Object.keys(allSalasIdToName).map(id => 
+          `<option value="${id}" ${String(r.sala) === String(id) ? 'selected' : ''}>${escapeHtml(allSalasIdToName[id] || 'Sala ' + id)}</option>`
+      ).join('');
+      
+      const zData = salaZonaMap[String(r.sala)];
+      const distrito = zData && zData.distrito ? zData.distrito : '—';
+
+      let tds = `<td><input type="date" class="editable-input" value="${r.fecha ? String(r.fecha).slice(0,10) : ''}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'fecha')" required></td>`;
+      
+      if (showColConteo) {
+        tds += `<td><input type="date" class="editable-input" value="${r.conteo ? String(r.conteo).slice(0,10) : ''}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'conteo')"></td>`;
+      }
+
+      tds += `
+        <td>
+          <select class="editable-input" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'sala')">
+            <option value="">— Selecciona —</option>
+            ${optionsSala}
+          </select>
+        </td>
+      `;
+
+      if (showColDistrito) {
+        tds += `<td>${escapeHtml(distrito)}</td>`;
+      }
+
+      tds += `
+        <td class="num"><input type="number" step="0.01" class="editable-input" style="text-align:right;" value="${r.soles !== null ? r.soles : ''}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'soles')"></td>
+        <td class="num"><input type="number" step="0.01" class="editable-input" style="text-align:right;" value="${r.dolares !== null ? r.dolares : ''}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'dolares')"></td>
+        <td class="num"><input type="number" step="0.01" class="editable-input" style="text-align:right;" value="${r.tc !== null ? Number(r.tc).toFixed(2) : ''}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'tc')"></td>
+        <td class="num"><input type="number" step="0.01" class="editable-input" style="text-align:right; font-weight:700;" value="${r.recaudo !== null ? r.recaudo : ''}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'recaudo')"></td>
+        <td><input type="text" class="editable-input" value="${escapeHtml(r.observacion || '')}" data-id="${r.id_recaudo}" onchange="updateCampo(this, 'observacion')"></td>
+        <td>
+          <button class="btn danger" style="padding:5px 9px; font-size:12px"
+            onclick="deleteRecaudo(${r.id_recaudo})">🗑</button>
+        </td>
+      `;
+
+      return `<tr>${tds}</tr>`;
+    }).join('');
+  }
+
+  /* ============================ EXPORTAR A EXCEL ============================ */
+  function exportToExcel() {
+    const table = document.getElementById('tbl-reporte');
+    if (!table) return;
+
+    const clone = table.cloneNode(true);
+
+    clone.querySelectorAll('button, .sort-ind, .caret, th span').forEach(el => el.remove());
+
+    clone.querySelectorAll('input').forEach(input => {
+      const td = input.parentElement;
+      if (input.type === 'date') {
+        let val = input.value;
+        if (val) {
+          const p = val.split('-');
+          if (p.length === 3) val = `${p[2]}/${p[1]}/${p[0]}`;
+        }
+        td.textContent = val || '—';
+        td.setAttribute('style', "mso-number-format:'\\@'; text-align: center;");
+      } else {
+        td.textContent = input.value || '—';
+      }
+    });
+
+    clone.querySelectorAll('tr').forEach(tr => {
+      tr.removeAttribute('style');
+      Array.from(tr.children).forEach(td => {
+        const mso = td.getAttribute('style');
+        td.removeAttribute('style');
+        if (mso && mso.includes('mso-number-format')) {
+          td.setAttribute('style', mso);
+        }
+      });
+    });
+
+    // Aplicar estilos exactos con INLINE STYLES
+    clone.querySelectorAll('thead th').forEach(th => {
+      th.style.backgroundColor = '#0F172A';
+      th.style.color = '#FFFFFF';
+      th.style.fontWeight = 'bold';
+      th.style.border = '1px solid #0F172A';
+    });
+
+    clone.querySelectorAll('tr.group-row:not(.total-row) td').forEach(td => {
+      td.style.backgroundColor = '#F8FAFC';
+      td.style.color = '#000000';
+      td.style.fontWeight = 'bold';
+      td.style.fontSize = '10pt';
+      td.style.border = 'none';
+      td.style.borderBottom = '1px solid #E2E8F0';
+      td.style.paddingTop = '12px';
+      td.style.paddingBottom = '6px';
+    });
+
+    clone.querySelectorAll('tr.total-row td').forEach(td => {
+      td.style.backgroundColor = '#0F172A';
+      td.style.color = '#FFFFFF';
+      td.style.fontWeight = 'bold';
+      td.style.fontSize = '10pt';
+      td.style.border = '1px solid #0F172A';
+    });
+
+    clone.querySelectorAll('tr.group-detail-row td, tr.normal-row td').forEach(td => {
+      td.style.backgroundColor = '#FFFFFF';
+      td.style.color = '#000000';
+      td.style.border = '1px solid #E2E8F0';
+    });
+
+    const headers = clone.querySelectorAll('thead th');
+    let colgroup = '<colgroup>';
+    headers.forEach(th => {
+      const text = th.textContent.trim().toLowerCase();
+      let w = 15;
+      if (text.includes('fecha')) w = 11;
+      else if (text.includes('conteo')) w = 15;
+      else if (text.includes('sala')) w = 15;
+      else if (text.includes('distrito')) w = 12.43;
+      else if (text.includes('soles')) w = 12.43;
+      else if (text.includes('dólares') || text.includes('dolares')) w = 5;
+      else if (text.includes('tc')) w = 5;
+      else if (text.includes('recaudo')) w = 12.43;
+      else if (text.includes('observación') || text.includes('observacion')) w = 35;
+      
+      colgroup += `<col style="width: ${w * 7.5}px; mso-width-source: userset;">`;
+    });
+    colgroup += '</colgroup>';
+
+    const html = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <!--[if gte mso 9]><xml><x:ExcelWorkbook><x:ExcelWorksheets><x:ExcelWorksheet><x:Name>Reporte</x:Name><x:WorksheetOptions><x:DisplayGridlines/></x:WorksheetOptions></x:ExcelWorksheet></x:ExcelWorksheets></x:ExcelWorkbook></xml><![endif]-->
+        <style>
+          table { 
+            border-collapse: collapse; 
+            font-family: 'Arial Narrow', Arial, sans-serif; 
+            table-layout: fixed;
+          }
+          th, td { 
+            font-family: 'Arial Narrow', Arial, sans-serif;
+            font-size: 9pt;
+            font-weight: normal;
+            padding: 4px 6px; 
+            vertical-align: middle;
+            white-space: nowrap; 
+          }
+          td.num { text-align: right; }
+        </style>
+      </head>
+      <body>
+        <table>${colgroup}${clone.innerHTML}</table>
+      </body>
+      </html>
+    `;
+
+    const blob = new Blob([html], { type: 'application/vnd.ms-excel' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `Reporte_Recaudo_${new Date().toISOString().slice(0, 10)}.xls`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  /* ============================ ACCIONES CRUD ============================ */
+  async function updateConteo(input) {
+    const id = Number(input.dataset.id);
+    const newVal = input.value || null;
+    input.classList.add('saving');
+    try {
+      await api(`/recaudo?id_recaudo=eq.${id}`, {
+        method: 'PATCH',
+        headers: R_HEADERS,
+        body: JSON.stringify({ conteo: newVal }),
+      });
+      const item = fullData.find(x => x.id_recaudo === id);
+      if (item) item.conteo = newVal;
+      input.classList.remove('saving');
+      input.classList.add('saved');
+      setTimeout(() => input.classList.remove('saved'), 1200);
+      toast('✅ Fecha de conteo actualizada.');
+      
+      if (groupBy === 'conteo') applyFilters();
+      if ($('view-editar').classList.contains('active')) renderEditarTable();
+    } catch (err) {
+      input.classList.remove('saving');
+      toast('Error al actualizar conteo: ' + err.message, 'err', 6000);
+      await loadRecaudo();
+    }
+  }
+
+  async function updateCampo(input, field) {
+    const id = Number(input.dataset.id);
+    let newVal = input.value;
+
+    if (['soles', 'dolares', 'tc', 'recaudo'].includes(field)) {
+      newVal = newVal === '' ? null : Number(newVal);
+      if (newVal !== null && isNaN(newVal)) {
+        toast('Valor numérico inválido', 'err');
+        renderEditarTable();
+        return;
+      }
+    } else if (field === 'conteo') {
+      newVal = newVal === '' ? null : newVal;
+    } else if (field === 'fecha') {
+      if (!newVal) {
+        toast('La fecha es obligatoria', 'err');
+        renderEditarTable();
+        return;
+      }
+    } else if (field === 'sala') {
+      newVal = newVal === '' ? null : Number(newVal);
+    } else if (field === 'observacion') {
+      newVal = newVal.trim() || null;
+    }
+
+    input.classList.add('saving');
+    try {
+      await api(`/recaudo?id_recaudo=eq.${id}`, {
+        method: 'PATCH',
+        headers: R_HEADERS,
+        body: JSON.stringify({ [field]: newVal }),
+      });
+
+      const item = fullData.find(x => x.id_recaudo === id);
+      if (item) item[field] = newVal;
+
+      // Recalcular Recaudo automáticamente si cambian los montos
+      if (['soles', 'dolares', 'tc'].includes(field)) {
+        const soles = Number(item.soles) || 0;
+        const dolares = Number(item.dolares) || 0;
+        const tc = Number(item.tc) || 0;
+        const newRec = soles + dolares * tc;
+
+        await api(`/recaudo?id_recaudo=eq.${id}`, {
+          method: 'PATCH',
+          headers: R_HEADERS,
+          body: JSON.stringify({ recaudo: newRec }),
+        });
+        item.recaudo = newRec;
+      }
+
+      input.classList.remove('saving');
+      input.classList.add('saved');
+      setTimeout(() => input.classList.remove('saved'), 1200);
+      toast('✅ Actualizado.');
+
+      if (['soles', 'dolares', 'tc', 'sala'].includes(field)) {
+        renderEditarTable();
+      }
+      
+      if (groupBy === 'conteo' || groupBy === 'sala' || groupBy === 'zona') {
+        applyFilters();
+      }
+    } catch (err) {
+      input.classList.remove('saving');
+      toast('Error al actualizar: ' + err.message, 'err', 6000);
+      renderEditarTable();
+    }
+  }
+
+  function autoCalc() {
+    if (!$('f_auto').checked) return;
+    const soles = numOrNull($('f_soles').value) || 0;
+    const dolares = numOrNull($('f_dolares').value) || 0;
+    const tc = numOrNull($('f_tc').value) || 0;
+    const val = soles + dolares * tc;
+    $('f_recaudo').value = val ? val.toFixed(2) : '';
+  }
+
+  async function submitRecaudo(e) {
+    e.preventDefault();
+    const btn = $('btnSave');
+    btn.disabled = true;
+    btn.textContent = 'Guardando…';
+
+    try {
+      const fecha = $('f_fecha').value;
+      const visibleName = $('f_sala_input').value.trim();
+      if (visibleName && !$('f_sala_hidden').value) {
+        const resolved = salaNameToId[visibleName];
+        if (resolved) $('f_sala_hidden').value = resolved;
+      }
+      const sala = $('f_sala_hidden').value;
+
+      if (!fecha) throw new Error('La fecha es obligatoria.');
+      if (!sala) throw new Error('Debes seleccionar una sala válida de la lista.');
+
+      const body = {
+        fecha: fecha,
+        conteo: null,
+        sala: Number(sala),
+        soles: numOrNull($('f_soles').value),
+        dolares: numOrNull($('f_dolares').value),
+        tc: numOrNull($('f_tc').value),
+        recaudo: numOrNull($('f_recaudo').value),
+        observacion: $('f_obs').value.trim() || null,
+      };
+
+      await api('/recaudo', {
+        method: 'POST',
+        headers: R_HEADERS,
+        body: JSON.stringify(body),
+      });
+
+      toast('✅ Registro guardado correctamente.');
+      resetForm(false);
+      await loadRecaudo();
+      switchTab('reporte');
+    } catch (err) {
+      toast('Error al guardar: ' + err.message, 'err', 6000);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '💾 Guardar registro';
+    }
+  }
+
+  async function deleteRecaudo(id) {
+    if (!confirm(`¿Eliminar el registro #${id}?`)) return;
+    try {
+      await api(`/recaudo?id_recaudo=eq.${id}`, {
+        method: 'DELETE',
+        headers: AUTH,
+      });
+      toast('🗑 Registro eliminado.');
+      await loadRecaudo();
+    } catch (err) {
+      toast('Error al eliminar: ' + err.message, 'err', 6000);
+    }
+  }
+
+  function resetForm(clearDate = true) {
+    if (clearDate) $('f_fecha').value = '';
+    selectedPersonasForm.clear();
+    if (multiFormCtrl) multiFormCtrl.render();
+    $('f_sala_input').value = '';
+    $('f_sala_hidden').value = '';
+    cargarSalasOriginales('f_sala_list');
+    $('f_soles').value = '';
+    $('f_dolares').value = '';
+    $('f_tc').value = '';
+    $('f_recaudo').value = '';
+    $('f_obs').value = '';
+  }
+
+  /* ============================ INIT ============================ */
+  document.addEventListener('DOMContentLoaded', async () => {
+    const hoy = new Date().toISOString().slice(0, 10);
+    $('f_fecha').value = hoy;
+
+    $('formRecaudo').addEventListener('submit', submitRecaudo);
+    $('btnClear').addEventListener('click', () => { resetForm(false); $('f_fecha').value = hoy; });
+    
+    $('btnClearFilters').addEventListener('click', () => {
+      $('flt_desde').value = '';
+      $('flt_hasta').value = '';
+      selectedPersonasFilter.clear();
+      if (multiFilterCtrl) multiFilterCtrl.render();
+      $('flt_sala_input').value = '';
+      $('flt_sala_hidden').value = '';
+      $('flt_q').value = '';
+      $('flt_group').value = '';
+      groupBy = '';
+      sortState = { key: '', dir: 'asc' };
+      expandedGroups.clear();
+      personasSalaIds = new Set();
+      cargarSalasOriginales('flt_sala_list');
+      applyFilters();
+    });
+
+    $('thead-reporte').addEventListener('click', (e) => {
+      const th = e.target.closest('th.sortable[data-sort-key]');
+      if (th) handleSort(th.dataset.sortKey);
+    });
+
+    $('tbody-reporte').addEventListener('click', (e) => {
+      if (e.target.closest('input, button, .conteo-input')) return;
+      const groupRow = e.target.closest('tr.group-row[data-key]');
+      if (groupRow) toggleGroup(groupRow.dataset.key);
+    });
+
+    const syncFSala = () => {
+      const name = $('f_sala_input').value.trim();
+      $('f_sala_hidden').value = salaNameToId[name] || '';
+    };
+    $('f_sala_input').addEventListener('input', syncFSala);
+    $('f_sala_input').addEventListener('change', syncFSala);
+
+    const syncFltSala = () => {
+      const name = $('flt_sala_input').value.trim();
+      $('flt_sala_hidden').value = salaNameToId[name] || '';
+      applyFilters();
+    };
+    $('flt_sala_input').addEventListener('input', syncFltSala);
+    $('flt_sala_input').addEventListener('change', syncFltSala);
+
+    const syncEdtSala = () => {
+      const name = $('edt_sala_input').value.trim();
+      $('edt_sala_hidden').value = salaNameToId[name] || '';
+      renderEditarTable();
+    };
+    $('edt_sala_input').addEventListener('input', syncEdtSala);
+    $('edt_sala_input').addEventListener('change', syncEdtSala);
+
+    ['flt_desde', 'flt_hasta'].forEach(id => $(id).addEventListener('change', applyFilters));
+    $('flt_q').addEventListener('input', applyFilters);
+
+    // Listeners para los filtros de Editar
+    ['edt_desde', 'edt_hasta'].forEach(id => {
+      $(id).addEventListener('change', renderEditarTable);
+      $(id).addEventListener('input', renderEditarTable);
+    });
+
+    $('flt_group').addEventListener('change', (e) => {
+      groupBy = e.target.value;
+      sortState = { key: '', dir: 'asc' };
+      expandedGroups.clear();
+      renderReporte();
+    });
+
+    ['f_soles', 'f_dolares', 'f_tc'].forEach(id => $(id).addEventListener('input', autoCalc));
+    $('f_auto').addEventListener('change', autoCalc);
+
+    try {
+      await loadSalas();
+      await loadPersonalFinanzas();
+
+      multiFormCtrl = setupMulti('f_persona', () => personalData, () => selectedPersonasForm, onFormPersonasChange);
+      multiFilterCtrl = setupMulti('flt_persona', () => personalData, () => selectedPersonasFilter, onFilterPersonasChange);
+      multiFormCtrl.render();
+      multiFilterCtrl.render();
+
+      await loadRecaudo();
+    } catch (e) {
+      toast('Error inicial: ' + e.message, 'err', 6000);
+    }
+  });
+
+  window.deleteRecaudo = deleteRecaudo;
+  window.updateConteo = updateConteo;
+  window.updateCampo = updateCampo;
+  window.toggleColumna = toggleColumna;
+  window.exportToExcel = exportToExcel;
+</script>
+</body>
+</html>
