@@ -9,355 +9,28 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
-<style>
-  /* ════════ VARIABLES ════════ */
-  :root, html[data-theme="yotsuba"] {
-    --bg:#ffffee; --surface:#f0e0d6; --border:#d9bfb7; --text:#800000; --muted:#a05a50; --input-bg:#fff8ef;
-    --primary:#800000; --primary-hover:#5e0000; --accent:#af0a0f; --accent2:#cc1105; --on-accent:#ffffff;
-    --success:#117743; --danger:#cc1105;
-}
-html[data-theme="yotsuba-b"] {
-    --bg:#eef2ff; --surface:#d6daf0; --border:#b7c5d9; --text:#000000; --muted:#34345c; --input-bg:#e6ebff;
-    --primary:#34345c; --primary-hover:#22223f; --accent:#0f0c5d; --accent2:#dd0000; --on-accent:#ffffff;
-    --success:#117743; --danger:#dd0000;
-}
-html[data-theme="tomorrow"] {
-    --bg:#ffffff; --surface:#f5f5f5; --border:#d6d6d6; --text:#4d4d4c; --muted:#8e908c; --input-bg:#efefef;
-    --primary:#4271ae; --primary-hover:#325a8c; --accent:#8959a8; --accent2:#4271ae; --on-accent:#ffffff;
-    --success:#718c00; --danger:#c82829;
-}
-html[data-theme="tomorrow-night"] {
-    --bg:#1d1f21; --surface:#282a2e; --border:#373b41; --text:#c5c8c6; --muted:#969896; --input-bg:#222427;
-    --primary:#81a2be; --primary-hover:#6a8aa6; --accent:#b294bb; --accent2:#81a2be; --on-accent:#1d1f21;
-    --success:#b5bd68; --danger:#cc6666;
-}
-html[data-theme="photon"] {
-    --bg:#dddddd; --surface:#f7f7f7; --border:#cccccc; --text:#333333; --muted:#777777; --input-bg:#eeeeee;
-    --primary:#ff6600; --primary-hover:#cc5200; --accent:#ff6600; --accent2:#e65c00; --on-accent:#ffffff;
-    --success:#2e8b2e; --danger:#cc0000;
-}
-html[data-theme="photon-dark"] {
-    --bg:#1a1a1a; --surface:#262626; --border:#3a3a3a; --text:#dddddd; --muted:#999999; --input-bg:#202020;
-    --primary:#ff6600; --primary-hover:#e65c00; --accent:#ff7a1a; --accent2:#ff6600; --on-accent:#ffffff;
-    --success:#4caf50; --danger:#ef5350;
-}
-
-/* Texto sobre botones de acento según el tema (reemplaza los colores fijos de html.dark) */
-.btn-primary, .magic-panel .r-btn, #loginOverlay button { color: var(--on-accent) !important; }
-.img-preview-btn.filled {
-    background: color-mix(in srgb, var(--accent) 12%, transparent);
-    border-color: color-mix(in srgb, var(--accent) 28%, transparent);
-}
 <script>
-    (function () {
-        var THEMES = { 'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1 };
-        var t = localStorage.getItem('theme');
-        if (!(t in THEMES)) t = 'yotsuba';
-        document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.classList.toggle('dark', !!THEMES[t]);
-    })();
+  (function () {
+    var darkThemes = new Set([
+      'tomorrow-night', 'photon-dark', 'dracula', 'nord', 'solarized-dark',
+      'monokai', 'gruvbox-dark', 'one-dark', 'tokyo-night',
+      'catppuccin-mocha', 'github-dark'
+    ]);
+    var themes = [
+      'yotsuba', 'yotsuba-b', 'tomorrow', 'tomorrow-night', 'photon', 'photon-dark',
+      'solarized-light', 'catppuccin-latte', 'github-light', 'dracula', 'nord',
+      'solarized-dark', 'monokai', 'gruvbox-dark', 'one-dark', 'tokyo-night',
+      'catppuccin-mocha', 'github-dark'
+    ];
+    var theme;
+    try { theme = localStorage.getItem('theme'); } catch (e) {}
+    if (!themes.includes(theme)) theme = 'yotsuba';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', darkThemes.has(theme));
+  })();
 </script>
-
-
-  html { color-scheme: light; }
-  html.dark { color-scheme: dark; }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Sora', sans-serif; }
-
-  body {
-    background-color: var(--bg); color: var(--text);
-    min-height: 100vh; overflow-x: hidden;
-    transition: background-color 0.3s ease, color 0.3s ease;
-  }
-
-  /* ════════ NAV HEADER ════════ */
-  .nav-header {
-    display: flex; align-items: center; justify-content: space-between;
-    padding: 12px 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    transition: background-color 0.3s ease, border-color 0.3s ease;
-  }
-  .nav-brand {
-    font-size: 18px; font-weight: 800; color: var(--text);
-    display: flex; align-items: center; gap: 10px;
-    text-transform: uppercase;
-    letter-spacing: 0.5px;
-  }
-  .nav-brand i { color: var(--primary); font-size: 20px; }
-
-  /* ════════ TAB BAR ════════ */
-  .tab-bar {
-    display: flex; gap: 8px;
-    padding: 0 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    transition: background-color 0.3s ease, border-color 0.3s ease;
-    overflow-x: auto;
-  }
-  .tab-btn {
-    padding: 12px 16px;
-    border: none; background: transparent;
-    color: var(--muted); font-weight: 700; font-size: 13px;
-    cursor: pointer; border-bottom: 2px solid transparent;
-    transition: all 0.15s ease;
-    display: flex; align-items: center; gap: 6px;
-    font-family: 'Sora', sans-serif;
-    text-transform: uppercase;
-    white-space: nowrap;
-  }
-  .tab-btn:hover { color: var(--text); }
-  .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
-  .tab-btn i { font-size: 14px; }
-
-  /* ════════ SWITCH DARK MODE ════════ */
-  .dm-switch-wrap { display: flex; align-items: center; gap: 8px; }
-  .dm-label { font-size: 14px; }
-  .dm-toggle {
-    position: relative; display: inline-block;
-    width: 38px; height: 22px; cursor: pointer;
-  }
-  .dm-toggle input { opacity: 0; width: 0; height: 0; }
-  .dm-track {
-    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
-    background-color: var(--border); border-radius: 20px;
-    transition: .3s;
-  }
-  .dm-knob {
-    position: absolute; height: 16px; width: 16px;
-    left: 3px; bottom: 3px;
-    background-color: white; border-radius: 50%;
-    transition: .3s;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
-  }
-  .dm-toggle input:checked + .dm-track { background-color: var(--primary); }
-  .dm-toggle input:checked ~ .dm-knob { transform: translateX(16px); }
-  html.dark .dm-knob { background-color: #12021F; }
-
-  /* ════════ LAYOUT ════════ */
-  main { padding: 24px 20px; max-width: 1400px; margin: 0 auto; }
-  .view-section { display: none; animation: fadeIn 0.2s ease-in-out; }
-  .view-section.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  .card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 16px; padding: 20px;
-    transition: background-color 0.3s ease, border-color 0.3s ease;
-  }
-  .card-header {
-    display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap:10px;
-  }
-  .card h2 {
-    font-size: 13px; text-transform: uppercase; letter-spacing: .8px;
-    color: var(--muted); margin: 0; font-weight: 700;
-  }
-
-  /* ════════ FORM ════════ */
-  .grid-form { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
-  .grid-form .span2 { grid-column: span 2; }
-  .grid-form .span4 { grid-column: span 4; }
-
-  label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 6px; font-weight: 600; }
-  .hint { font-size: 11px; color: var(--muted); margin-top: 4px; font-weight: 500; }
-
-  input, select, textarea {
-    width: 100%; padding: 10px 12px; border-radius: 10px;
-    border: 1px solid var(--border); background: var(--input-bg);
-    color: var(--text); font-size: 14px; outline: none;
-    transition: border-color .15s ease, background-color 0.3s ease;
-    font-family: inherit;
-  }
-  input:focus, select:focus, textarea:focus {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
-  }
-  input[type="hidden"] { display: none; }
-  textarea { resize: vertical; min-height: 44px; }
-  input[type="checkbox"] { width: auto; accent-color: var(--primary); transform: scale(1.1); cursor: pointer; }
-
-  .check { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--muted); margin-top: 24px; cursor: pointer; }
-  .check label { margin: 0; cursor: pointer; }
-
-  /* ════════ BOTONES ════════ */
-  .btn {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    padding: 9px 16px; border-radius: 10px; cursor: pointer; font-size: 14px;
-    font-weight: 600; transition: all .15s ease;
-    display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-family: inherit;
-  }
-  .btn:hover { background: var(--input-bg); border-color: var(--muted); }
-  .btn:disabled { opacity: .55; cursor: not-allowed; }
-  .btn.primary { background: var(--primary); border-color: var(--primary); color: var(--input-bg); }
-  .btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); }
-  .btn.success { background: var(--success); border-color: var(--success); color: white; }
-  .btn.success:hover { background: #15803d; border-color: #15803d; }
-  .btn.danger { color: var(--danger); border-color: var(--border); background: transparent; }
-  .btn.danger:hover { background: var(--input-bg); }
-
-  /* ════════ FILTROS Y STATS ════════ */
-  .filters {
-    display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
-    gap: 12px; margin-bottom: 16px;
-  }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px; }
-  .stat {
-    background: var(--input-bg); border: 1px solid var(--border);
-    border-radius: 12px; padding: 14px;
-    transition: background-color 0.3s ease, border-color 0.3s ease;
-  }
-  .stat .k { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; font-weight: 600; }
-  .stat .v { font-size: 18px; font-weight: 800; margin-top: 4px; font-variant-numeric: tabular-nums; }
-  .stat.count .v  { color: var(--text); }
-  .stat.soles .v  { color: var(--accent); }
-  .stat.dolares .v{ color: var(--accent); }
-  .stat.total .v  { color: var(--primary); }
-
-  /* ════════ TABLA ════════ */
-  .table-wrap { overflow: auto; border-radius: 12px; border: 1px solid var(--border); }
-  table { width: 100%; border-collapse: collapse; font-size: 13.5px; min-width: 900px; }
-  thead th {
-    position: sticky; top: 0; background: var(--input-bg); text-align: left;
-    padding: 12px 14px; font-size: 11.5px; letter-spacing: .6px;
-    color: var(--muted); text-transform: uppercase;
-    border-bottom: 1px solid var(--border); font-weight: 700;
-  }
-  tbody td { padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; color: var(--text); }
-  tbody tr:hover { background: var(--input-bg); }
-  tbody tr:last-child td { border-bottom: none; }
-
-  td.num { text-align: right; font-variant-numeric: tabular-nums; }
-  td.obs { max-width: 260px; color: var(--muted); font-size: 12.5px; vertical-align: top; }
-
-  /* ════════ SORTABLE HEADERS ════════ */
-  th.sortable { cursor: pointer; user-select: none; transition: color .15s ease; }
-  th.sortable:hover { color: var(--text); }
-  th.sortable .sort-ind {
-    display: inline-block; margin-left: 5px; font-size: 9.5px;
-    opacity: .35; transition: opacity .15s ease, color .15s ease; font-weight: 400;
-  }
-  th.sortable[data-sort-dir="asc"] .sort-ind,
-  th.sortable[data-sort-dir="desc"] .sort-ind { opacity: 1; color: var(--accent); }
-  th.sortable[data-sort-dir="asc"],
-  th.sortable[data-sort-dir="desc"] { color: var(--text); }
-
-  /* ════════ INPUT CONTEO (REPORTE) ════════ */
-  .conteo-input {
-    width: 140px; padding: 5px 8px;
-    background: transparent; border: 1px dashed var(--border);
-    border-radius: 8px; color: var(--text); font-size: 12.5px;
-    font-family: inherit; cursor: pointer; transition: all .15s ease;
-  }
-  .conteo-input:hover { border-color: var(--accent); background: var(--input-bg); }
-  .conteo-input:focus {
-    border-style: solid; border-color: var(--accent);
-    background: var(--input-bg);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
-    outline: none;
-  }
-  .conteo-input.saving { opacity: .6; pointer-events: none; }
-  .conteo-input.saved { border-style: solid; border-color: var(--success); }
-
-  /* ════════ INPUTS EDITABLES (TAB EDITAR) ════════ */
-  .editable-input {
-    width: 100%; min-width: 80px;
-    padding: 6px 8px;
-    background: transparent; border: 1px dashed var(--border);
-    border-radius: 8px; color: var(--text); font-size: 13px;
-    font-family: inherit; cursor: pointer; transition: all .15s ease;
-    box-sizing: border-box;
-  }
-  .editable-input:hover { border-color: var(--accent); background: var(--input-bg); }
-  .editable-input:focus {
-    border-style: solid; border-color: var(--accent);
-    background: var(--input-bg);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
-    outline: none;
-  }
-  .editable-input.saving { opacity: .6; pointer-events: none; }
-  .editable-input.saved { border-style: solid; border-color: var(--success); }
-
-  .pill {
-    display: inline-block; padding: 3px 9px; border-radius: 999px;
-    font-size: 11.5px; background: var(--input-bg); border: 1px solid var(--border);
-    color: var(--text); font-weight: 500;
-  }
-
-  /* ════════ GRUPOS (NUEVO DISEÑO FLAT ALINEADO) ════════ */
-  tr.group-row { cursor: pointer; user-select: none; }
-  tr.group-row td {
-    background: color-mix(in srgb, var(--accent) 8%, var(--surface));
-    border-top: 1px solid var(--border);
-    border-bottom: 1px solid var(--border);
-    padding: 12px 14px;
-    font-weight: 600;
-  }
-  tr.group-row:hover td { background: color-mix(in srgb, var(--accent) 15%, var(--surface)); }
-  
-  tr.group-row .caret {
-    display: inline-block; width: 14px; color: var(--accent); font-size: 11px;
-  }
-  
-  tr.group-detail-row td { background: var(--bg); }
-  tr.group-detail-row:hover td { background: var(--input-bg); }
-
-  .empty { padding: 40px 20px; text-align: center; color: var(--muted); }
-
-  /* ════════ MULTI-SELECT ════════ */
-  .multi { position: relative; }
-  .multi-trigger {
-    width: 100%; padding: 10px 12px; background: var(--input-bg); border: 1px solid var(--border);
-    border-radius: 10px; color: var(--text); font-size: 14px; font-family: inherit; cursor: pointer;
-    display: flex; align-items: center; gap: 6px; transition: border-color .15s ease; text-align: left;
-  }
-  .multi-trigger:hover, .multi-trigger.open, .multi-trigger.has-selection { border-color: var(--accent); }
-  .multi-trigger .label { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .multi-trigger .badge { background: var(--accent); color: #fff; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
-  html.dark .multi-trigger .badge { color: #12021F; }
-  .multi-trigger .caret { color: var(--muted); font-size: 11px; transition: transform .15s; }
-  .multi-trigger.open .caret { transform: rotate(180deg); }
-
-  .multi-panel {
-    display: none; position: absolute; top: calc(100% + 4px); left: 0; right: auto;
-    min-width: 280px; max-width: min(360px, 90vw); z-index: 50;
-    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.18); padding: 8px; flex-direction: column;
-  }
-  .multi-panel.open { display: flex; }
-  .multi-search { padding: 7px 10px; font-size: 13px; margin-bottom: 6px; }
-  .multi-options { overflow-y: auto; max-height: 220px; padding: 2px; }
-  .multi-option { display: flex; align-items: center; gap: 8px; padding: 7px 8px; border-radius: 8px; cursor: pointer; font-size: 13px; color: var(--text); }
-  .multi-option:hover { background: var(--input-bg); }
-  .multi-option input[type="checkbox"] { margin: 0; }
-  .multi-empty { padding: 12px; color: var(--muted); font-size: 12.5px; text-align: center; }
-  .multi-actions { display: flex; gap: 6px; padding-top: 6px; margin-top: 6px; border-top: 1px solid var(--border); }
-  .multi-actions .btn { padding: 5px 10px; font-size: 12px; flex: 1; justify-content: center; }
-
-  .toast {
-    position: fixed; bottom: 22px; right: 22px; z-index: 100;
-    background: var(--surface); border: 1px solid var(--border); border-left: 4px solid var(--success);
-    color: var(--text); padding: 12px 16px; border-radius: 12px; font-size: 13.5px;
-    box-shadow: 0 12px 40px rgba(0,0,0,.25); transform: translateY(140%);
-    transition: transform .35s ease, background-color 0.3s ease; max-width: 340px;
-  }
-  .toast.show { transform: translateY(0); }
-  .toast.err  { border-left-color: var(--danger); }
-  .toast.warn { border-left-color: var(--warning); }
-
-  @media (max-width: 960px) {
-    .grid-form { grid-template-columns: repeat(2, 1fr); }
-    .grid-form .span2, .grid-form .span4 { grid-column: span 2; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 560px) {
-    .grid-form { grid-template-columns: 1fr; }
-    .grid-form .span2, .grid-form .span4 { grid-column: span 1; }
-    .stats { grid-template-columns: 1fr; }
-    main { padding: 16px; }
-    .tab-btn { padding: 12px 10px; font-size: 12px; }
-  }
-</style>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="css/recaudo.css">
 </head>
 <body>
 
@@ -370,12 +43,30 @@ html[data-theme="photon-dark"] {
     <div class="theme-wrap">
         <label for="themeSelect" class="dm-label">Tema</label>
             <select id="themeSelect" class="theme-select" onchange="setTheme(this.value)">
-                <option value="yotsuba">Yotsuba</option>
-                <option value="yotsuba-b">Yotsuba B</option>
-                <option value="tomorrow">Tomorrow</option>
-                <option value="tomorrow-night">Tomorrow Night</option>
-                <option value="photon">Photon</option>
-                <option value="photon-dark">Photon Dark</option>
+                <optgroup label="4chan">
+                    <option value="yotsuba">Yotsuba</option>
+                    <option value="yotsuba-b">Yotsuba B</option>
+                    <option value="tomorrow">Tomorrow</option>
+                    <option value="tomorrow-night">Tomorrow Night</option>
+                    <option value="photon">Photon</option>
+                    <option value="photon-dark">Photon Dark</option>
+                </optgroup>
+                <optgroup label="Claros">
+                    <option value="solarized-light">Solarized Light</option>
+                    <option value="catppuccin-latte">Catppuccin Latte</option>
+                    <option value="github-light">GitHub Light</option>
+                </optgroup>
+                <optgroup label="Oscuros">
+                    <option value="dracula">Dracula</option>
+                    <option value="nord">Nord</option>
+                    <option value="solarized-dark">Solarized Dark</option>
+                    <option value="monokai">Monokai</option>
+                    <option value="gruvbox-dark">Gruvbox Dark</option>
+                    <option value="one-dark">One Dark</option>
+                    <option value="tokyo-night">Tokyo Night</option>
+                    <option value="catppuccin-mocha">Catppuccin Mocha</option>
+                    <option value="github-dark">GitHub Dark</option>
+                </optgroup>
             </select>
         </div>
   </div>
@@ -612,24 +303,68 @@ html[data-theme="photon-dark"] {
 
 <script>
   /* ============================ TEMA ============================ */
-  const THEMES = { 'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1 };
+  const THEMES = {
+    'yotsuba':0, 'yotsuba-b':0, 'tomorrow':0, 'tomorrow-night':1, 'photon':0, 'photon-dark':1,
+    'solarized-light':0, 'catppuccin-latte':0, 'github-light':0,
+    'dracula':1, 'nord':1, 'solarized-dark':1, 'monokai':1, 'gruvbox-dark':1,
+    'one-dark':1, 'tokyo-night':1, 'catppuccin-mocha':1, 'github-dark':1
+  };
 
-    function setTheme(t) {
-        if (!(t in THEMES)) t = 'yotsuba';
-        document.documentElement.setAttribute('data-theme', t);
-        document.documentElement.classList.toggle('dark', !!THEMES[t]);
-        localStorage.setItem('theme', t);
-        const sel = document.getElementById('themeSelect');
-        if (sel) sel.value = t;
+  async function setTheme(theme, saveToDB = true) {
+    if (!(theme in THEMES)) theme = 'yotsuba';
+    document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.classList.toggle('dark', !!THEMES[theme]);
+    try { localStorage.setItem('theme', theme); } catch (e) {}
+
+    const select = document.getElementById('themeSelect');
+    if (select) select.value = theme;
+    if (!saveToDB) return;
+
+    let user;
+    try { user = localStorage.getItem('panelUser'); } catch (e) {}
+    if (!user) return;
+
+    try {
+      await fetch(`${SB_URL}/preferencias_usuario`, {
+        method: 'POST',
+        headers: {
+          ...AUTH,
+          'Content-Type': 'application/json',
+          'Prefer': 'resolution=merge-duplicates,return=minimal'
+        },
+        body: JSON.stringify({ usuario: user, tema: theme })
+      });
+    } catch (e) {
+      console.warn('No se pudo guardar el tema en la cuenta:', e);
     }
+  }
 
-    window.addEventListener('DOMContentLoaded', () => {
-        const t = localStorage.getItem('theme');
-        const sel = document.getElementById('themeSelect');
-        if (sel) sel.value = (t in THEMES) ? t : 'yotsuba';
-        checkSession();
-    });
+  async function loadUserTheme(user) {
+    const select = document.getElementById('themeSelect');
+    let savedTheme;
+    try { savedTheme = localStorage.getItem('theme'); } catch (e) {}
+    if (select) select.value = (savedTheme in THEMES) ? savedTheme : 'yotsuba';
+    if (!user) return;
 
+    try {
+      const response = await fetch(
+        `${SB_URL}/preferencias_usuario?usuario=eq.${encodeURIComponent(user)}&select=tema`,
+        { headers: AUTH }
+      );
+      if (!response.ok) return;
+      const rows = await response.json();
+      const theme = rows && rows[0] && rows[0].tema;
+      if (theme && theme in THEMES) await setTheme(theme, false);
+    } catch (e) {
+      console.warn('Sin tema guardado para el usuario:', e);
+    }
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    let user;
+    try { user = localStorage.getItem('panelUser'); } catch (e) {}
+    loadUserTheme(user);
+  });
 
   /* ============================ NAVEGACIÓN DE TABS ============================ */
   function switchTab(tabId) {
