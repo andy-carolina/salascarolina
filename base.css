@@ -1,0 +1,32 @@
+/* ══════════════════════════════════════════════
+   2. ESTILOS BASE Y RESET (SRP: Fundamentos)
+   ══════════════════════════════════════════════ */
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Sora', sans-serif; }
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.font-mono { font-family: 'DM Mono', monospace; }
+
+input[type="checkbox"] {
+    width: auto;
+    accent-color: var(--primary);
+    transform: scale(1.1);
+    cursor: pointer;
+}
+
+/* Scrollbar personalizada */
+.custom-scrollbar::-webkit-scrollbar { width: 4px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: var(--bg); }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+
+/* Animaciones globales */
+@keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes rPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(74, 0, 114, .6); } 50% { box-shadow: 0 0 0 5px rgba(74, 0, 114, 0); } }
+html.dark @keyframes rPulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, .6); } 50% { box-shadow: 0 0 0 5px rgba(255, 215, 0, 0); } }

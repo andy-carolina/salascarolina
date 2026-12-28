@@ -1,0 +1,65 @@
+/* ══════════════════════════════════════════════
+   5. TABLAS Y VARIANTES COMPACTAS (SRP)
+   ══════════════════════════════════════════════ */
+.table-wrapper { overflow-x: auto; width: 100%; position: relative; z-index: 10; }
+.data-table { width: 100%; border-collapse: collapse; text-align: left; font-size: 0.85rem; }
+.data-table thead th { background: var(--input-bg); border-bottom: 2px solid var(--border); padding: 0.8rem 1rem; font-weight: 700; color: var(--muted); font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap; position: sticky; top: 0; z-index: 40; }
+.data-table tbody td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); color: var(--text); vertical-align: middle; }
+.data-table tbody tr:last-child td { border-bottom: none; }
+.data-table tbody tr:hover { background: rgba(0, 0, 0, 0.02); }
+html.dark .data-table tbody tr:hover { background: rgba(255, 255, 255, 0.02); }
+
+/* Monto con contraste por tema */
+.monto-oscuro { font-family: 'DM Mono', monospace; font-weight: normal; color: #000000 !important; font-size: 0.95rem; }
+html.dark .monto-oscuro { color: #FFFFFF !important; }
+
+/* Filas de agrupación */
+.group-header-row { background: var(--input-bg) !important; }
+.group-header-row td { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); color: var(--accent); font-weight: 700; font-size: 0.8rem; }
+
+/* Variante compacta para tablas de Ingresos / Egresos */
+#tabla-cuerpo td,
+#tabla-cuerpo-egresos td { padding: 0.25rem 0.6rem; line-height: 1.2; }
+
+#tabla-cuerpo .r-input,
+#tabla-cuerpo-egresos .r-input { min-height: 22px !important; height: 22px; padding: 0.05rem 0.35rem; font-size: 0.7rem; }
+
+#tabla-cuerpo .img-preview-btn,
+#tabla-cuerpo-egresos .img-preview-btn { width: 24px; height: 24px; font-size: 0.7rem; }
+
+#tabla-cuerpo .group-header-row td,
+#tabla-cuerpo-egresos .group-header-row td { padding: 0.45rem 0.6rem; }
+
+/* Columna Orden compacta */
+#tabla-cuerpo td[data-label="Orden"],
+#tabla-cuerpo-egresos td[data-label="Orden"] { width: 50px; max-width: 50px; padding-left: 0.25rem; padding-right: 0.25rem; }
+
+#tabla-cuerpo td[data-label="Orden"] .r-input,
+#tabla-cuerpo-egresos td[data-label="Orden"] .r-input { width: 100%; text-align: center; padding: 0.05rem 0.15rem; font-size: 0.72rem; }
+
+#tabla-cuerpo td[data-label="Orden"] input[type="number"]::-webkit-inner-spin-button,
+#tabla-cuerpo td[data-label="Orden"] input[type="number"]::-webkit-outer-spin-button,
+#tabla-cuerpo-egresos td[data-label="Orden"] input[type="number"]::-webkit-inner-spin-button,
+#tabla-cuerpo-egresos td[data-label="Orden"] input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+#tabla-cuerpo td[data-label="Orden"] input[type="number"],
+#tabla-cuerpo-egresos td[data-label="Orden"] input[type="number"] { -moz-appearance: textfield; }
+
+/* Tabla responsiva */
+@media (max-width: 1024px) {
+    .data-table thead { display: none; }
+    .data-table tr { display: block; border-bottom: 4px solid var(--border); padding-bottom: 0.5rem; }
+    .data-table tr.group-header-row { padding-bottom: 0; border-bottom: 2px solid var(--border); }
+    .data-table tbody td { display: flex; justify-content: space-between; align-items: center; padding: 0.6rem 1rem; border-bottom: 1px solid var(--border); }
+    .data-table tbody td::before { content: attr(data-label); font-weight: 700; color: var(--muted); font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; }
+    .data-table tbody td:empty { display: none; }
+    .group-header-row td::before { display: none; }
+    .group-header-row td { display: flex; padding: 0.8rem 1rem; font-weight: bold; }
+    .toggle-cell { justify-content: center !important; background: var(--input-bg); margin-top: 0.5rem; border-radius: 8px; cursor: pointer; border: none !important; }
+    .toggle-cell::before { display: none; }
+
+    #tabla-cuerpo td,
+    #tabla-cuerpo-egresos td { padding: 0.35rem 0.75rem; }
+    #tabla-cuerpo .img-preview-btn,
+    #tabla-cuerpo-egresos .img-preview-btn { width: 26px; height: 26px; }
+}
